@@ -51,8 +51,8 @@ h1,h2,h3,p { overflow-wrap:break-word; }
 .primary:hover { background:var(--rust-dark); }
 .subtle { border-color:#c8c0af; background:rgba(255,255,255,.18); }
 .subtle:hover { background:#ebe5d7; }
-.hero-figure { position:relative; align-self:stretch; display:grid; place-items:center; isolation:isolate; mix-blend-mode:multiply; min-width:0; }
-.hero-art { position:relative; width:109%; max-width:none; height:100%; max-height:430px; object-fit:contain; mix-blend-mode:multiply; z-index:1; pointer-events:none; }
+.hero-figure { position:relative; align-self:stretch; display:grid; grid-template:minmax(0,1fr) / minmax(0,1fr); padding-block:10px 24px; place-items:center; isolation:isolate; mix-blend-mode:multiply; min-width:0; }
+.hero-art { position:relative; min-width:0; min-height:0; width:109%; max-width:none; height:100%; max-height:430px; object-fit:contain; mix-blend-mode:multiply; z-index:1; pointer-events:none; }
 .draft-grid { position:absolute; width:96%; height:86%; left:4%; top:5%; background-image:linear-gradient(to right,#806a3d0c 1px, transparent 1px),linear-gradient(to bottom,#806a3d0c 1px, transparent 1px); background-size:32px 32px; mask-image:radial-gradient(ellipse at center,#000 42%,transparent 78%); }
 .draft-grid::before,.draft-grid::after { content:''; position:absolute; border:1px solid #9a84552b; border-radius:50%; width:74%; aspect-ratio:1; left:13%; top:4%; }
 .draft-grid::after { width:68%; left:16%; top:8%; }
@@ -201,7 +201,7 @@ blockquote { border-left:2px solid #ae8463; padding-left:13px; font:italic 20px/
   .hero h1 { font-size:clamp(50px,12.4vw,67px); margin:14px 0 13px; line-height:.99; }
   .hero-copy > p { max-width:425px; }
   .kicker { font-size:9px; letter-spacing:1.55px; }
-  .hero-figure { margin:3px 0 5px; height:clamp(174px,47vw,235px); }
+  .hero-figure { padding-block:4px 20px; margin:3px 0 5px; height:clamp(174px,47vw,235px); }
   .hero-art { width:100%; height:100%; }
   .hero-figure figcaption { bottom:7px; right:0; font-size:11px; }
   .section-name { gap:8px; }.section-icon { width:26px; height:26px; }.section-icon .icon { width:15px; height:15px; }
