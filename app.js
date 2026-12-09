@@ -6,13 +6,14 @@ const sourceById = new Map(sources.map(source => [source.id, source]));
 const themeById = new Map(themes.map(theme => [theme.id, theme]));
 const total = sources.length;
 const categories = { life: 'Как жить', cosmos: 'Космология' };
-const art = { torah: 'torah', veda: 'veda', dao: 'china', egypt: 'egypt' };
-const blurbs = {
-  torah: 'Бытие, Исход, Левит и Числа',
-  veda: 'Избранные гимны десятой мандалы',
-  dao: 'Главы о пути и добродетели',
-  egypt: 'Автобиография из гробницы в Саккаре'
-};
+const majorityMinimum = Math.floor(total / 2) + 1;
+const coverage = new Map(themes.map(theme => [
+  theme.id, new Set(theme.evidence.map(item => item.source))
+]));
+const rankedThemes = [...themes].sort((a, b) => {
+  const questionOrder = Number(a.kind === 'question') - Number(b.kind === 'question');
+  return questionOrder || coverage.get(b.id).size - coverage.get(a.id).size;
+});
 const icons = {
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
   diagonal: '<path d="M5 18 18 5M6 5h12v12"/>',
@@ -42,46 +43,49 @@ function allLink(url, label) {
   return `<a class="section-link" href="${url}">${label} ${icon('arrow', 16)}</a>`;
 }
 function artPanel(source) {
-  return `<div class="art-panel art-${source.id}"><img src="assets/${art[source.id]}.webp" width="600" height="320" alt=""></div>`;
+  return `<div class="art-panel art-${source.id}"><img src="assets/${source.id === 'dao' ? 'china' : source.id}.webp" width="600" height="320" alt=""></div>`;
 }
 function sourceCard(source) {
   return `<a class="source-card" href="#/sources/${source.id}">
     ${artPanel(source)}
     <div class="card-copy"><div class="region"><i class="swatch ${source.id}"></i>${esc(source.region)}</div>
-    <div class="card-title"><h3>${esc(source.name)}</h3>${icon('diagonal', 16)}</div><p>${blurbs[source.id]}</p></div>
+    <div class="card-title"><h3>${esc(source.name)}</h3>${icon('diagonal', 16)}</div><p>${esc(source.blurb || source.scope)}</p></div>
   </a>`;
 }
-function evidenceSources(theme) {
-  return new Set(theme.evidence.map(item => item.source));
-}
 function fraction(theme) {
-  const count = evidenceSources(theme).size;
-  return `<span class="fraction"><span class="beads" aria-hidden="true">${sources.map(s => `<i class="${evidenceSources(theme).has(s.id) ? s.id : 'empty'}"></i>`).join('')}</span>${count} из ${total}</span>`;
+  const included = coverage.get(theme.id);
+  return `<span class="fraction"><span class="beads" aria-hidden="true">${sources.map(s => `<i class="${included.has(s.id) ? s.id : 'empty'}"></i>`).join('')}</span>${included.size} из ${total}</span>`;
+}
+function sourceNames(theme) {
+  return sources.filter(s => coverage.get(theme.id).has(s.id)).map(s => esc(s.name)).join(' · ');
 }
 function themeRow(theme) {
   return `<a class="theme-row" href="#/themes/${theme.id}">
     <span class="topic-icon">${icon(theme.category, 23)}</span><div class="theme-copy"><span class="eyebrow">${theme.kind === 'question' ? 'Общий вопрос' : categories[theme.category]}</span>
-    <h3>${esc(theme.title)}</h3><p>${esc(theme.summary)}</p></div>${fraction(theme)}${icon('arrow', 19)}</a>`;
+    <h3>${esc(theme.title)}</h3><p>${esc(theme.summary)}</p><span class="witnesses">${sourceNames(theme)}</span></div>${fraction(theme)}${icon('arrow', 19)}</a>`;
 }
 function homePage() {
-  const firstCosmos = themes.find(t => t.kind === 'question') || themes.find(t => t.category === 'cosmos');
-  const featured = [...themes.filter(t => t.category === 'life').slice(0, 2), firstCosmos].filter(Boolean);
+  const majority = rankedThemes.filter(theme => theme.category === 'life' && matchesLevel(theme, 'majority'));
+  const allAdviceURL = filteredThemeURL('life','majority');
+  const topAdvice = majority.slice(0,3).map(theme => `<a class="advice-card" href="#/themes/${theme.id}">
+    ${fraction(theme)}<h3>${esc(theme.title)}</h3><p>${esc(theme.summary)}</p>
+    <div class="advice-sources"><span>${sourceNames(theme)}</span>${icon('arrow',17)}</div></a>`).join('');
   return `<section class="hero"><div class="shell hero-grid">
     <div class="hero-copy"><div class="kicker">${icon('sun', 18)} Сравнительная библиотека</div>
     <h1>Атлас древней<br><em>мудрости</em></h1>
-    <p>Что древние тексты говорят о мире и о том, как жить? Сравните ответы четырёх традиций и прочитайте сами первоисточники.</p>
-    <div class="hero-actions"><a class="button primary" href="#/themes">Сравнить тексты ${icon('arrow')}</a><a class="button subtle" href="#/sources">К источникам ${icon('down', 16)}</a></div></div>
+    <p>Какие советы повторяются у разных народов? Сопоставьте древние тексты о том, как жить, и прочитайте каждый фрагмент в русском переводе.</p>
+    <div class="hero-actions"><a class="button primary" href="${allAdviceURL}">Общие советы ${icon('arrow')}</a><a class="button subtle" href="${filteredThemeURL('cosmos','all')}">Космология ${icon('cosmos', 17)}</a></div></div>
     <figure class="hero-figure"><div class="draft-grid" aria-hidden="true"><i></i><i></i></div><img class="hero-art" src="assets/hero.webp" alt="Гравюрная иллюстрация раскрытой книги и свитка" fetchpriority="high"><figcaption><span></span>Свиток и кодекс</figcaption></figure>
   </div></section>
+  <section class="themes-home"><div class="shell"><div class="section-head"><div class="section-name"><span class="section-icon">${icon('layers', 19)}</span><h2>Советы большинства</h2></div>${allLink(allAdviceURL,`Все советы (${majority.length})`)}</div>
+    <p class="section-lead">Эти советы встречаются как минимум в ${majorityMinimum} из ${total} традиций нашей подборки. Начните с тех, для которых найдено больше всего свидетельств.</p>
+    <div class="advice-grid">${topAdvice}</div></div></section>
   <section class="shell home-section"><div class="section-head"><div class="section-name"><span class="section-icon">${icon('book', 19)}</span><h2>Библиотека источников</h2></div>${allLink('#/sources','Весь корпус')}</div>
-  <div class="source-grid">${sources.map(sourceCard).join('')}</div></section>
-  <section class="themes-home"><div class="shell"><div class="section-head"><div class="section-name"><span class="section-icon">${icon('layers', 19)}</span><h2>Пересечения</h2></div>${allLink('#/themes','Все темы')}</div>
-  <p class="section-lead">Одна тема — несколько текстов. Откройте сопоставление, чтобы увидеть, в чём сходятся источники и где расходятся.</p>
-  <div class="theme-list">${featured.map(themeRow).join('')}</div></div></section>`;
+  <div class="source-grid">${sources.map(sourceCard).join('')}</div></section>`;
 }
 function sourcesPage() {
   return `<div class="shell inner-page">${crumbs([['Источники']])}
-    <div class="page-intro"><div class="kicker">${icon('book')} Корпус текстов</div><h1>Источники</h1><p>Четыре традиции, русские переводы и фрагменты, по которым можно проверить каждое сопоставление.</p></div>
+    <div class="page-intro"><div class="kicker">${icon('book')} Корпус текстов</div><h1>Источники</h1><p>Здесь собраны тексты, по которым составлен атлас. На странице каждого — отобранные фрагменты, сведения об издании и ссылки на русский перевод.</p></div>
     <div class="search-line"><label class="search">${icon('search')}<input id="source-query" type="search" aria-label="Поиск по источникам и фрагментам" placeholder="Поиск по книге, традиции или фрагменту"></label><span id="results-count" role="status"></span></div>
     <div id="source-results" class="source-grid"></div></div>`;
 }
@@ -89,7 +93,7 @@ function searchSources(query) {
   const normalize = value => String(value).toLocaleLowerCase('ru').replace(/ё/g, 'е');
   const words = normalize(query.trim()).split(/\s+/).filter(Boolean);
   const hits = sources.filter(s => {
-    const body = normalize([s.name, s.region, s.scope, s.description, s.edition, s.language,
+    const body = normalize([s.name, s.region, s.scope, s.blurb || '', s.description, s.edition, s.language,
       ...s.books.map(b => b.name), ...s.passages.map(p => [p.loc,p.text,p.quote || ''].join(' '))].join(' '));
     return words.every(w => body.includes(w));
   });
@@ -109,7 +113,24 @@ function sourcePage(source, passageId) {
     <aside><div class="side-box"><div class="kicker">${icon('book',16)} Издание</div><p>${esc(source.edition)}</p><h3>Читать источник</h3><ul class="book-links">${source.books.map(b => `<li>${external(b.url,b.name)}</li>`).join('')}</ul></div>
     <div class="side-box"><h3>В сопоставлениях</h3><ul class="book-links">${related.map(t => `<li>${allLink('#/themes/'+t.id, esc(t.title))}</li>`).join('')}</ul></div></aside></div></div>`;
 }
-const levelNames = { all: 'Любое', full: 'Все четыре', majority: 'Три из четырёх', pair: 'Две из четырёх', question: 'Общий вопрос' };
+const levelNames = new Map([
+  ['all', 'Любой охват'],
+  ['majority', `Большинство (от ${majorityMinimum} из ${total})`],
+  ['full', `Все традиции (${total} из ${total})`]
+]);
+for (let n = majorityMinimum - 1; n >= 2; n--) {
+  levelNames.set(n === 2 ? 'pair' : String(n), `Ровно ${n} из ${total}`);
+}
+levelNames.set('question', 'Общий вопрос');
+function matchesLevel(theme, level) {
+  if (level === 'all') return true;
+  if (level === 'question') return theme.kind === 'question';
+  if (theme.kind === 'question') return false;
+  const count = coverage.get(theme.id).size;
+  if (level === 'full') return count === total;
+  if (level === 'majority') return count >= majorityMinimum;
+  return count === (level === 'pair' ? 2 : Number(level));
+}
 function filteredThemeURL(category, level) {
   const query = new URLSearchParams();
   if (category !== 'all') query.set('topic',category);
@@ -117,21 +138,29 @@ function filteredThemeURL(category, level) {
   return '#/themes' + (query.size ? '?' + query.toString() : '');
 }
 function themesPage(category, level) {
-  const matches = themes.filter(t => {
-    if (category !== 'all' && t.category !== category) return false;
-    if (level === 'all') return true;
-    if (t.kind === 'question') return level === 'question';
-    return evidenceSources(t).size === ({full:total, majority:3, pair:2})[level];
-  });
+  const matches = rankedThemes.filter(t =>
+    (category === 'all' || t.category === category) && matchesLevel(t, level)
+  );
   const tabs = Object.entries({all:'Все темы', ...categories}).map(([key, label]) => `<a class="tab ${category === key ? 'active' : ''}" ${category === key ? 'aria-current="true"' : ''} href="${filteredThemeURL(key,level)}">${key === 'all' ? '' : icon(key,16)}${label}</a>`).join('');
   return `<div class="shell inner-page">${crumbs([['Пересечения']])}
-    <div class="page-intro"><div class="kicker">${icon('layers')} Сопоставление традиций</div><h1>Пересечения</h1><p>Где тексты дают сходный совет? Где задают один вопрос, но отвечают по-разному? Каждая тема ведёт к конкретным строкам.</p></div>
+    <div class="page-intro"><div class="kicker">${icon('layers')} Сопоставление традиций</div><h1>Пересечения</h1><p>В начале списка — мотивы с наибольшим числом свидетельств. Общие вопросы с разными ответами вынесены в конец. Выберите тему, чтобы прочитать фрагменты рядом.</p></div>
     <div class="filter-bar"><nav class="tabs" aria-label="Разделы сравнения">${tabs}</nav>
-    <label class="level-select">Охват <select id="theme-level">${Object.entries(levelNames).map(([v,n]) => `<option value="${v}" ${v===level?'selected':''}>${n}</option>`).join('')}</select></label></div>
+    <label class="level-select">Охват <select id="theme-level">${Array.from(levelNames, ([v,n]) => `<option value="${v}" ${v===level?'selected':''}>${n}</option>`).join('')}</select></label></div>
     <div class="theme-list">${matches.length ? matches.map(themeRow).join('') : `<div class="empty-state"><h3>Такого сопоставления пока нет</h3><p>Можно посмотреть темы с другим числом традиций.</p>${allLink(filteredThemeURL(category,'all'),'Снять фильтр охвата')}</div>`}</div></div>`;
 }
 function themePage(theme) {
   const sharedQuestion = theme.kind === 'question';
+  const missing = sources.filter(s => !coverage.get(theme.id).has(s.id));
+  const missingWitnesses = missing.length ? `<div class="missing-witnesses">
+    <strong>${sharedQuestion ? 'Пока без фрагмента по этому вопросу' : 'Пока без подтверждающего фрагмента'}</strong>
+    <ul>${missing.map(s => `<li><a href="#/sources/${s.id}">${esc(s.name)}</a></li>`).join('')}</ul></div>` : '';
+  const related = (theme.related || []).map(item => {
+    const source = sourceById.get(item.source);
+    const passage = source.passages.find(p => p.id === item.passage);
+    return `<li><a class="locus" href="#/sources/${source.id}/${passage.id}">${esc(source.name)} · ${esc(passage.loc)}</a><p>${esc(item.note)}</p></li>`;
+  }).join('');
+  const relatedSection = related ? `<section class="related-passages"><h2>Похожее место с другим смыслом</h2>
+    <p>Эти фрагменты вынесены за пределы подсчёта.</p><ul>${related}</ul></section>` : '';
   const evidence = theme.evidence.map(e => {
     const s = sourceById.get(e.source);
     const p = s.passages.find(p => p.id === e.passage);
@@ -143,15 +172,16 @@ function themePage(theme) {
   }).join('');
   return `<div class="shell inner-page">${crumbs([['Пересечения','#/themes'],[categories[theme.category], filteredThemeURL(theme.category,'all')]])}
     <div class="page-intro"><div class="kicker">${icon(theme.category)} ${categories[theme.category]} <span class="kicker-divider">/</span> ${sharedQuestion?'Общий вопрос':'Общий мотив'}</div><h1>${esc(theme.title)}</h1><p>${esc(theme.summary)}</p></div>
-    <div class="editor-note"><div>${fraction(theme)}<strong>${sharedQuestion?'Разные ответы':'Границы сходства'}</strong></div><p>${esc(theme.detail)}</p></div>
-    <div class="evidence-grid">${evidence}</div>${allLink(filteredThemeURL(theme.category,'all'),'Другие темы раздела')}</div>`;
+    <div class="editor-note"><div>${fraction(theme)}<strong>${sharedQuestion?'Разные ответы':'Границы сходства'}</strong></div><p>${esc(theme.detail)}</p>${missingWitnesses}</div>
+    <div class="evidence-grid">${evidence}</div>${relatedSection}${allLink(filteredThemeURL(theme.category,'all'),'Другие темы раздела')}</div>`;
 }
 function aboutPage() {
   return `<div class="shell inner-page">${crumbs([['О проекте']])}<div class="page-intro"><div class="kicker">${icon('sun')} О библиотеке</div><h1>Как устроен атлас</h1><p>«Первоистоки» выросли из простого вопроса: какие мысли повторяются в древних текстах разных народов?</p></div><div class="prose">
-    <h2>Что входит в корпус</h2><p>В первом выпуске представлены первые четыре книги Торы, избранные гимны «Ригведы», главы «Дао дэ цзина» и египетская надпись Шеши. Мы сопоставляем сами произведения в русских переводах. Позднейшие толкования в подсчёте не участвуют.</p>
-    <p>Традиционная Тора состоит из пяти книг. Из неё для этого выпуска отобраны Бытие, Исход, Левит и Числа. Граница подборки отражает объём проекта и не устанавливает происхождение или ценность остальных книг.</p>
-    <h2>Что значит «четыре из четырёх»</h2><p>Каждая традиция учитывается один раз, сколько бы фрагментов из неё ни приводилось. Четыре из четырёх — мотив обнаружен во всех четырёх выбранных источниках, три из четырёх — в большинстве, два из четырёх — в паре. Если у источника нет отметки, это означает только, что здесь не приведено подходящего места.</p>
-    <p>Общий вопрос выделен отдельно. Например, несколько текстов говорят о начале мира, но их ответы существенно различаются. Сходство само по себе не доказывает истинность мысли, независимое происхождение или согласие целых народов.</p>
+    <h2>Что входит в корпус</h2><p>Для сравнения отобраны древние произведения разных жанров. Закон предписывает поступок, наставление предлагает совет, надгробная надпись рассказывает, за что человек хотел бы остаться в памяти. Свидетельством служит основной текст в русском переводе. При подсчёте учитываем прямое наставление, поступок, который автор хвалит, или прямо названный желательный исход. Жанр и говорящий указаны рядом с фрагментом.</p>
+    <ul class="corpus-about">${sources.map(s => `<li><a href="#/sources/${s.id}">${esc(s.name)}</a> · ${esc(s.region)}</li>`).join('')}</ul>
+    <p>В корпусе представлены первые четыре книги Торы — Бытие, Исход, Левит и Числа. Каждая книга даёт материал для чтения, все четыре вместе представляют одну традицию.</p>
+    <h2>Как считать совпадения</h2><p>Каждая из ${total} традиций получает одну отметку, когда в её тексте найден конкретный фрагмент. Большинство начинается с ${majorityMinimum} из ${total}. Отсутствие отметки означает, что подтверждающий фрагмент пока не приведён. По этому пробелу нельзя судить о взглядах целой традиции.</p>
+    <p>Для практического совета сравнивается поступок, для космологии — образ или представление. Иногда тексты задают один вопрос и дают разные ответы. Такие темы помечены «Общий вопрос» и исключены из подсчёта совпадений. Частота мотива относится только к этому корпусу. Его истинность и возможные связи между текстами — отдельные вопросы.</p>
     <h2>Как проверить сопоставление</h2><p>Откройте тему, сравните контекст каждого места и перейдите к русскому переводу по ссылке. В кавычках даны слова переводчика. Помета «Пересказ» обозначает редакционное изложение. Название темы и вывод о сходстве также принадлежат составителям атласа.</p>
     <p class="art-credit">Иллюстрации показывают формы книги и письма. Это художественные образы, а не факсимиле перечисленных памятников.</p>
     ${allLink('#/themes','Перейти к пересечениям')}</div></div>`;
@@ -161,7 +191,7 @@ function render() {
   const [section, id, passageId, extra] = (path||'/').replace(/^\//,'').split('/');
   const params = new URLSearchParams(query);
   const category = Object.hasOwn(categories,params.get('topic')) ? params.get('topic') : 'all';
-  const level = Object.hasOwn(levelNames,params.get('level')) ? params.get('level') : 'all';
+  const level = levelNames.has(params.get('level')) ? params.get('level') : 'all';
   let html, title, nav = section || 'home';
   let selectedPassage;
   if (!section) {html=homePage(); title='Атлас древней мудрости';}
