@@ -117,7 +117,7 @@ function sectionHead(symbol, heading, href, label) {
 function daily() {
   const tips = themes.filter(t => t.category === 'life');
   const t = tips[dailyIndex % tips.length];
-  return `<div class="eyebrow">${icon('sun')} ${tr('Практика на день', 'A practice for today')}</div>
+  return `<div class="eyebrow">${icon('sun')} ${tr('Практика дня от редакции', 'A daily practice from the editors')}</div>
     <p>${esc(t.tip)}</p>${link('#/themes/' + t.id, t.title)}`;
 }
 function home() {
@@ -137,7 +137,7 @@ function home() {
   </div></section>
   <section class="themes-home"><div class="shell">
     ${sectionHead('layers',tr('В чём сходится большинство','Where most texts agree'), majorityUrl, tr(`Все советы (${life.length})`,`See all ${life.length}`))}
-    <p class="section-lead">${tr(`Эти советы встречаются как минимум в ${majority} из ${total} источников. Откройте тему, чтобы увидеть сходства и различия.`, `Each idea appears in at least ${majority} of ${total} sources. Open a comparison to see where their meanings differ.`)}</p>
+    <p class="section-lead">${tr(`Эти советы встречаются как минимум в ${majority} из ${total} источников. Откройте тему, чтобы увидеть сходства и различия.`, `Each idea appears in at least ${majority} of ${total} sources. Explore how the accounts differ.`)}</p>
     <div class="advice-grid">${life.slice(0,3).map(advice).join('')}</div>
     <div class="daily"><div id="practice" aria-live="polite" aria-atomic="true">${daily()}</div>
       <button class="button subtle" id="another">${tr('Другой совет','Another idea')} ${icon('arrow',16)}</button></div>
@@ -159,23 +159,64 @@ function noResults(reset) {
 function library(q) {
   const title = sections().sources;
   return crumbs([title]) + intro(title,tr(
-    'Выберите текст или найдите фрагмент по слову, названию или номеру стиха.',
-    'Choose a text, or search the selected passages by keyword, title or verse number.')) +
+    'Выберите текст или найдите фрагмент по слову, теме или номеру стиха. Поиск работает на обоих языках.',
+    'Choose a text, or search the selected passages by keyword, theme or verse number in either language.')) +
     `<div class="search-line"><label class="search">${icon('search')}
     <input id="source-query" type="search" value="${esc(q)}" aria-label="${tr('Поиск по текстам','Search sources')}" placeholder="${tr('Например, гнев или Гесиод', 'Try anger or Hesiod')}"></label>
     <span id="results-count" role="status"></span></div><div id="library-results"></div>`;
 }
-const normalize = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+// Index both editions together so translated results survive a language change.
+const tokens = text => text.toLowerCase().replace(/ё/g,'е').match(/[\p{L}]+|\d+/gu) || [];
+const topicKeywords = {
+  generosity: 'generosity generous giving kindness щедрость щедрый помощь',
+  truth: 'truth trust honesty honest lies правда честность доверие ложь',
+  parents: 'family parents mother father семья родители мать отец',
+  enmity: 'kindness enemies hostility доброта вражда враг',
+  quarrels: 'quarrel conflict dispute ссора спор конфликт',
+  fieldwork: 'work farming harvest труд урожай земледелие',
+  property: 'property theft stealing собственность кража воровство',
+  justice: 'justice fairness judgment суд справедливость тяжба',
+  vulnerable: 'protection vulnerable weak защита слабый уязвимость',
+  enough: 'restraint moderation contentment мера умеренность достаток',
+  anger: 'anger angry rage гнев злость ярость',
+  listening: 'listening advice слушать совет',
+  deeds: 'deeds promises action дела обещание поступки',
+  speech: 'speech words речь слова',
+  hospitality: 'hospitality guest traveller гостеприимство гость путник',
+  waters: 'water darkness вода тьма',
+  origins: 'creation universe origins начало творение мир',
+  'sky-earth': 'heaven earth sky небо земля',
+  'sky-calendar': 'seasons stars calendar time сезоны звёзды календарь время'
+};
+const searchIndex = new Map();
+function indexLibrary() {
+  const values = (record, fields) => ['ru','en'].flatMap(lang => fields.map(key => record[lang][key]));
+  for (const s of window.ATLAS.sources) {
+    const name = values(s,['name','region','language']);
+    searchIndex.set(s.id, tokens([...name,...values(s,['scope','blurb','description','edition'])].join(' ')));
+    for (const p of s.passages) {
+      const topics = window.ATLAS.themes
+        .filter(t => t.evidence.some(e => e.source === s.id && e.passage === p.id))
+        .flatMap(t => [...values(t,['title']),topicKeywords[t.id]]);
+      searchIndex.set(s.id+'/'+p.id, tokens([...name,...values(p,['loc','text','quote']),...topics].join(' ')));
+    }
+  }
+}
 function searchSources(q) {
-  const words = normalize(q.trim()).split(/\s+/);
-  const matches = text => words.every(w => normalize(text).includes(w));
+  if (!searchIndex.size) indexLibrary();
+  const words = [...new Set(tokens(q))];
+  const matches = key => !q.trim() || (words.length > 0 && words.every(word =>
+    searchIndex.get(key).some(token => /^\d/.test(word) ? token === word : token.startsWith(word))));
   const hits = [];
   const cards = sources.filter(s => {
-    const name = [s.name, s.region, s.language].join(' ');
-    const passages = s.passages.filter(p => matches([name,p.loc,p.text,p.quote].join(' ')));
-    if (q.trim()) for (const p of passages) hits.push(
-      `<a class="hit" href="#/sources/${s.id}/${p.id}"><span class="locus">${esc(s.name)} · ${esc(p.loc)}</span><p>${esc(p.text)}</p></a>`);
-    return passages.length || matches([name,s.blurb,s.scope,s.description,s.edition].join(' '));
+    const passages = s.passages.filter(p => matches(s.id+'/'+p.id));
+    if (q.trim()) for (const p of passages) {
+      const labels = themes.filter(t => t.evidence.some(e => e.source === s.id && e.passage === p.id));
+      hits.push(`<a class="hit" href="#/sources/${s.id}/${p.id}">
+        <span class="locus">${esc(s.name)} · ${esc(p.loc)}</span><p>${esc(p.text)}</p>
+        ${labels.length ? `<span class="witnesses">${labels.map(t => esc(t.title)).join(' · ')}</span>` : ''}</a>`);
+    }
+    return passages.length || matches(s.id);
   });
   document.querySelector('#results-count').textContent = tr(`Источников — ${cards.length}`, `Sources · ${cards.length}`) +
     (q.trim() ? tr(` · Фрагментов — ${hits.length}`,` / Passages · ${hits.length}`) : '');
