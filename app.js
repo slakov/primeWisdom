@@ -1,19 +1,5 @@
 'use strict';
 
-const { sources, themes } = window.WISDOM;
-const main = document.querySelector('#main');
-const sourceById = new Map(sources.map(source => [source.id, source]));
-const themeById = new Map(themes.map(theme => [theme.id, theme]));
-const total = sources.length;
-const categories = { life: 'Как жить', cosmos: 'Космология' };
-const majorityMinimum = Math.floor(total / 2) + 1;
-const coverage = new Map(themes.map(theme => [
-  theme.id, new Set(theme.evidence.map(item => item.source))
-]));
-const rankedThemes = [...themes].sort((a, b) => {
-  const questionOrder = Number(a.kind === 'question') - Number(b.kind === 'question');
-  return questionOrder || coverage.get(b.id).size - coverage.get(a.id).size;
-});
 const icons = {
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
   diagonal: '<path d="M5 18 18 5M6 5h12v12"/>',
@@ -36,205 +22,425 @@ function esc(value) {
 function external(url, label) {
   return `<a class="text-link ext" href="${esc(url)}">${esc(label)} ${icon('external', 14)}</a>`;
 }
-function crumbs(items) {
-  return `<nav class="crumbs" aria-label="Хлебные крошки"><a href="#/">Обзор</a>${items.map(([label, href]) => `<span aria-hidden="true">/</span>${href ? `<a href="${href}">${esc(label)}</a>` : `<span aria-current="page">${esc(label)}</span>`}`).join('')}</nav>`;
+
+const main = document.querySelector('#main');
+const total = window.ATLAS.sources.length;
+const majority = Math.floor(total / 2) + 1;
+const storageKey = 'primeWisdom.language';
+const validLanguage = code => ['ru', 'en'].includes(code);
+const tr = (ru, en) => language === 'ru' ? ru : en;
+const bySource = id => sources.find(s => s.id === id);
+const cited = (t, id) => t.evidence.some(e => e.source === id);
+const count = t => new Set(t.evidence.map(e => e.source)).size;
+const question = t => t.kind === 'question';
+const categoryName = cat => cat === 'life' ? tr('Как жить', 'How to live') : tr('Космология', 'Cosmology');
+const brand = () => tr('Первоистоки', 'Prime Wisdom');
+const homeTitle = () => tr('Атлас древней мудрости', 'An atlas of ancient wisdom');
+const sections = () => ({
+  home: tr('Обзор','Home'),
+  sources: tr('Источники','Sources'),
+  themes: tr('Пересечения','Comparisons'),
+  about: tr('О проекте','About')
+});
+const now = new Date();
+let dailyIndex = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+let language, sources, themes, previousPath, nextFocus;
+
+function chooseLanguage() {
+  const explicit = new URLSearchParams(location.search).get('lang');
+  if (validLanguage(explicit)) return explicit;
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (validLanguage(saved)) return saved;
+  } catch { /* Local storage is optional. */ }
+  return 'ru';
 }
-function allLink(url, label) {
-  return `<a class="section-link" href="${url}">${label} ${icon('arrow', 16)}</a>`;
+
+function localize(code) {
+  language = code;
+  document.documentElement.lang = code;
+  sources = window.ATLAS.sources.map(s => ({
+    id: s.id, ...s[code], passages: s.passages.map(p => ({id: p.id, ...p[code]}))
+  }));
+  themes = window.ATLAS.themes.map(t => ({...t, ...t[code]}))
+    .sort((a,b) => Number(question(a)) - Number(question(b)) || count(b) - count(a));
+  document.querySelectorAll('.brand span').forEach(el => { el.textContent = brand(); });
+  document.querySelectorAll('[data-language]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.language === code)));
+  const menu = document.querySelector('.main-nav');
+  menu.setAttribute('aria-label', tr('Основное меню','Main menu'));
+  menu.innerHTML = Object.entries(sections()).map(([key,label]) =>
+    `<a href="#/${key === 'home' ? '' : key}" data-nav="${key}">${label}</a>`).join('');
+  document.querySelector('#footer-about').textContent = sections().about;
+  document.querySelector('.skip').textContent = tr('К содержанию','Skip to content');
+  document.querySelector('meta[name=description]').content = tr(
+    'Восемь древних источников о повседневной жизни и начале мира. Сравните фрагменты и прочтите переводы.',
+    'Explore eight ancient texts on everyday life and the origins of the world. Compare passages and read the translations.');
 }
-function artPanel(source) {
-  return `<div class="art-panel art-${source.id}"><img src="assets/${source.id === 'dao' ? 'china' : source.id}.webp" width="600" height="320" alt=""></div>`;
+
+function crumbs(...items) {
+  return `<nav class="crumbs" aria-label="${tr('Навигация по разделам','Breadcrumb')}"><a href="#/">${sections().home}</a>${items.map(([label, href]) =>
+    `<span aria-hidden="true">/</span>${href ? `<a href="${esc(href)}">${esc(label)}</a>` : `<span aria-current="page">${esc(label)}</span>`}`).join('')}</nav>`;
 }
-function sourceCard(source) {
-  return `<a class="source-card" href="#/sources/${source.id}">
-    ${artPanel(source)}
-    <div class="card-copy"><div class="region"><i class="swatch ${source.id}"></i>${esc(source.region)}</div>
-    <div class="card-title"><h3>${esc(source.name)}</h3>${icon('diagonal', 16)}</div><p>${esc(source.blurb || source.scope)}</p></div>
-  </a>`;
+function link(url, label, cls = 'text-link') {
+  return `<a class="${cls}" href="${esc(url)}">${esc(label)} ${icon('arrow',16)}</a>`;
 }
-function fraction(theme) {
-  const included = coverage.get(theme.id);
-  return `<span class="fraction"><span class="beads" aria-hidden="true">${sources.map(s => `<i class="${included.has(s.id) ? s.id : 'empty'}"></i>`).join('')}</span>${included.size} из ${total}</span>`;
+function art(source, eager = false) {
+  return `<div class="art-panel art-${source.id}"><img width="600" height="400" loading="${eager ? 'eager' : 'lazy'}" src="assets/${source.id === 'dao' ? 'china' : source.id}.webp" alt=""></div>`;
 }
-function sourceNames(theme) {
-  return sources.filter(s => coverage.get(theme.id).has(s.id)).map(s => esc(s.name)).join(' · ');
+function region(s) {
+  return `<span class="region"><i class="swatch ${s.id}"></i>${esc(s.region)}</span>`;
 }
-function themeRow(theme) {
-  return `<a class="theme-row" href="#/themes/${theme.id}">
-    <span class="topic-icon">${icon(theme.category, 23)}</span><div class="theme-copy"><span class="eyebrow">${theme.kind === 'question' ? 'Общий вопрос' : categories[theme.category]}</span>
-    <h3>${esc(theme.title)}</h3><p>${esc(theme.summary)}</p><span class="witnesses">${sourceNames(theme)}</span></div>${fraction(theme)}${icon('arrow', 19)}</a>`;
+function sourceCard(s) {
+  return `<a class="source-card" href="#/sources/${s.id}">${art(s)}
+    <div class="card-copy">${region(s)}
+      <div class="card-title"><h3>${esc(s.name)}</h3>${icon('diagonal')}</div>
+      <p>${esc(s.blurb)}</p>
+    </div></a>`;
 }
-function homePage() {
-  const majority = rankedThemes.filter(theme => theme.category === 'life' && matchesLevel(theme, 'majority'));
-  const allAdviceURL = filteredThemeURL('life','majority');
-  const topAdvice = majority.slice(0,3).map(theme => `<a class="advice-card" href="#/themes/${theme.id}">
-    ${fraction(theme)}<h3>${esc(theme.title)}</h3><p>${esc(theme.summary)}</p>
-    <div class="advice-sources"><span>${sourceNames(theme)}</span>${icon('arrow',17)}</div></a>`).join('');
+function fraction(t) {
+  const dots = sources.map(s => `<i title="${esc(s.name)}" class="${cited(t,s.id) ? s.id : 'empty'}"></i>`).join('');
+  const n = count(t);
+  return `<span class="fraction"><span aria-hidden="true" class="beads">${dots}</span>${tr(`${n} из ${total}`, `${n} of ${total}`)}</span>`;
+}
+function witnesses(t) {
+  return sources.filter(s => cited(t, s.id)).map(s => esc(s.name)).join(' · ');
+}
+function advice(t) {
+  return `<a class="advice-card" href="#/themes/${t.id}">
+    ${fraction(t)}<h3>${esc(t.title)}</h3><p>${esc(t.summary)}</p>
+    <div class="advice-sources"><span>${witnesses(t)}</span>${icon('arrow')}</div></a>`;
+}
+function sectionHead(symbol, heading, href, label) {
+  return `<div class="section-head"><div class="section-name"><span class="section-icon">${icon(symbol,21)}</span>
+    <h2>${heading}</h2></div>${link(href,label,'section-link')}</div>`;
+}
+function daily() {
+  const tips = themes.filter(t => t.category === 'life');
+  const t = tips[dailyIndex % tips.length];
+  return `<div class="eyebrow">${icon('sun')} ${tr('Практика на день', 'A practice for today')}</div>
+    <p>${esc(t.tip)}</p>${link('#/themes/' + t.id, t.title)}`;
+}
+function home() {
+  const life = themes.filter(t => t.category === 'life' && !question(t) && count(t) >= majority);
+  const passageCount = sources.reduce((n, s) => n + s.passages.length, 0);
+  const majorityUrl = '#/themes?topic=life&level=majority';
   return `<section class="hero"><div class="shell hero-grid">
-    <div class="hero-copy"><div class="kicker">${icon('sun', 18)} Сравнительная библиотека</div>
-    <h1>Атлас древней<br><em>мудрости</em></h1>
-    <p>Какие советы повторяются у разных народов? Сопоставьте древние тексты о том, как жить, и прочитайте каждый фрагмент в русском переводе.</p>
-    <div class="hero-actions"><a class="button primary" href="${allAdviceURL}">Общие советы ${icon('arrow')}</a><a class="button subtle" href="${filteredThemeURL('cosmos','all')}">Космология ${icon('cosmos', 17)}</a></div></div>
-    <figure class="hero-figure"><div class="draft-grid" aria-hidden="true"><i></i><i></i></div><img class="hero-art" src="assets/hero.webp" alt="Гравюрная иллюстрация раскрытой книги и свитка" fetchpriority="high"><figcaption><span></span>Свиток и кодекс</figcaption></figure>
+    <div class="hero-copy">
+      <div class="kicker">${icon('layers',20)} ${tr(`${total} источников`, `${total} sources`)} <span class="kicker-divider">·</span> ${tr(`${themes.length} тем`, `${themes.length} themes`)}</div>
+      <h1>${tr('Атлас древней<br><em>мудрости</em>', 'An atlas of<br><em>ancient wisdom</em>')}</h1>
+      <p>${tr('Что говорили о честности, гневе и щедрости от Шумера до Китая? Сравните советы и откройте сами тексты в переводе.', 'What did people from Sumer to China say about honesty, anger and generosity? Compare their advice and read the passages behind it.')}</p>
+      <div class="hero-actions">${link(majorityUrl, tr('Общие советы','Shared wisdom'), 'button primary')}
+        <a class="button subtle" href="#/themes?topic=cosmos">${icon('cosmos')} ${categoryName('cosmos')}</a>
+      </div>
+    </div>
+    <figure class="hero-figure"><div class="draft-grid"></div><img class="hero-art" src="assets/hero.webp" alt="" width="1200" height="800" fetchpriority="high"></figure>
   </div></section>
-  <section class="themes-home"><div class="shell"><div class="section-head"><div class="section-name"><span class="section-icon">${icon('layers', 19)}</span><h2>Советы большинства</h2></div>${allLink(allAdviceURL,`Все советы (${majority.length})`)}</div>
-    <p class="section-lead">Эти советы встречаются как минимум в ${majorityMinimum} из ${total} традиций нашей подборки. Начните с тех, для которых найдено больше всего свидетельств.</p>
-    <div class="advice-grid">${topAdvice}</div></div></section>
-  <section class="shell home-section"><div class="section-head"><div class="section-name"><span class="section-icon">${icon('book', 19)}</span><h2>Библиотека источников</h2></div>${allLink('#/sources','Весь корпус')}</div>
-  <div class="source-grid">${sources.map(sourceCard).join('')}</div></section>`;
+  <section class="themes-home"><div class="shell">
+    ${sectionHead('layers',tr('В чём сходится большинство','Where most texts agree'), majorityUrl, tr(`Все советы (${life.length})`,`See all ${life.length}`))}
+    <p class="section-lead">${tr(`Эти советы встречаются как минимум в ${majority} из ${total} источников. Откройте тему, чтобы увидеть сходства и различия.`, `Each idea appears in at least ${majority} of ${total} sources. Open a comparison to see where their meanings differ.`)}</p>
+    <div class="advice-grid">${life.slice(0,3).map(advice).join('')}</div>
+    <div class="daily"><div id="practice" aria-live="polite" aria-atomic="true">${daily()}</div>
+      <button class="button subtle" id="another">${tr('Другой совет','Another idea')} ${icon('arrow',16)}</button></div>
+  </div></section>
+  <section class="shell home-section">
+    ${sectionHead('book',tr('Библиотека','The library'),'#/sources',tr('Поиск по текстам','Search passages'))}
+    <p class="section-lead">${tr(`Фрагментов в подборке — ${passageCount}. У каждого есть ссылка на перевод.`, `Explore ${passageCount} passages, each linked to a translation.`)}</p>
+    <div class="source-grid">${sources.map(sourceCard).join('')}</div>
+  </section>`;
 }
-function sourcesPage() {
-  return `<div class="shell inner-page">${crumbs([['Источники']])}
-    <div class="page-intro"><div class="kicker">${icon('book')} Корпус текстов</div><h1>Источники</h1><p>Здесь собраны тексты, по которым составлен атлас. На странице каждого — отобранные фрагменты, сведения об издании и ссылки на русский перевод.</p></div>
-    <div class="search-line"><label class="search">${icon('search')}<input id="source-query" type="search" aria-label="Поиск по источникам и фрагментам" placeholder="Поиск по книге, традиции или фрагменту"></label><span id="results-count" role="status"></span></div>
-    <div id="source-results" class="source-grid"></div></div>`;
+
+function intro(title, text, label = '') {
+  return `<div class="page-intro">${label ? `<span class="eyebrow">${esc(label)}</span>` : ''}<h1>${esc(title)}</h1><p>${esc(text)}</p></div>`;
 }
-function searchSources(query) {
-  const normalize = value => String(value).toLocaleLowerCase('ru').replace(/ё/g, 'е');
-  const words = normalize(query.trim()).split(/\s+/).filter(Boolean);
-  const hits = sources.filter(s => {
-    const body = normalize([s.name, s.region, s.scope, s.blurb || '', s.description, s.edition, s.language,
-      ...s.books.map(b => b.name), ...s.passages.map(p => [p.loc,p.text,p.quote || ''].join(' '))].join(' '));
-    return words.every(w => body.includes(w));
+function noResults(reset) {
+  return `<div class="empty-state"><h3>${tr('Совпадений нет','No matches found')}</h3>
+    <p>${tr('Попробуйте другой запрос или измените фильтры.', 'Try a different search or change your filters.')}</p>${reset}</div>`;
+}
+function library(q) {
+  const title = sections().sources;
+  return crumbs([title]) + intro(title,tr(
+    'Выберите текст или найдите фрагмент по слову, названию или номеру стиха.',
+    'Choose a text, or search the selected passages by keyword, title or verse number.')) +
+    `<div class="search-line"><label class="search">${icon('search')}
+    <input id="source-query" type="search" value="${esc(q)}" aria-label="${tr('Поиск по текстам','Search sources')}" placeholder="${tr('Например, гнев или Гесиод', 'Try anger or Hesiod')}"></label>
+    <span id="results-count" role="status"></span></div><div id="library-results"></div>`;
+}
+const normalize = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+function searchSources(q) {
+  const words = normalize(q.trim()).split(/\s+/);
+  const matches = text => words.every(w => normalize(text).includes(w));
+  const hits = [];
+  const cards = sources.filter(s => {
+    const name = [s.name, s.region, s.language].join(' ');
+    const passages = s.passages.filter(p => matches([name,p.loc,p.text,p.quote].join(' ')));
+    if (q.trim()) for (const p of passages) hits.push(
+      `<a class="hit" href="#/sources/${s.id}/${p.id}"><span class="locus">${esc(s.name)} · ${esc(p.loc)}</span><p>${esc(p.text)}</p></a>`);
+    return passages.length || matches([name,s.blurb,s.scope,s.description,s.edition].join(' '));
   });
-  document.querySelector('#results-count').textContent = `Найдено: ${hits.length} из ${total}`;
-  document.querySelector('#source-results').innerHTML = hits.length ? hits.map(sourceCard).join('') :
-    '<div class="empty-state"><h3>Источники не найдены</h3><p>Попробуйте название книги или другое слово из фрагмента.</p><button class="text-link" id="clear-search">Сбросить поиск</button></div>';
+  document.querySelector('#results-count').textContent = tr(`Источников — ${cards.length}`, `Sources · ${cards.length}`) +
+    (q.trim() ? tr(` · Фрагментов — ${hits.length}`,` / Passages · ${hits.length}`) : '');
+  document.querySelector('#library-results').innerHTML = !cards.length
+    ? noResults(`<button class="text-link" id="clear-search">${tr('Очистить поиск','Clear search')}</button>`)
+    : `<div class="source-grid">${cards.map(sourceCard).join('')}</div>` +
+      (hits.length ? `<section class="hits"><h2>${tr('Найденные фрагменты','Matching passages')}</h2>${hits.join('')}</section>` : '');
 }
-function sourcePage(source, passageId) {
-  const related = themes.filter(t => t.evidence.some(e => e.source === source.id));
-  const passages = source.passages.map(p => `<article id="passage-${p.id}" tabindex="-1" class="passage${p.id === passageId ? ' selected-passage' : ''}"><h3>${esc(p.loc)}</h3>
-    ${p.quote ? `<blockquote>«${esc(p.quote)}»</blockquote>` : ''}
-    <p><span class="inline-label">Пересказ.</span> ${esc(p.text)}</p>${external(p.url,'Читать в переводе')}</article>`).join('');
-  return `<div class="shell inner-page">${crumbs([['Источники','#/sources'],[source.name]])}
-    <div class="source-intro"><div><div class="region"><i class="swatch ${source.id}"></i>${esc(source.region)}</div>
-    <h1>${esc(source.name)}</h1><p class="lede">${esc(source.description)}</p><p class="source-spec">${esc(source.language)} <span>·</span> ${esc(source.scope)}</p></div>${artPanel(source)}</div>
-    <div class="reading-grid"><section><div class="reading-title"><h2>Избранные фрагменты</h2></div>${passages}</section>
-    <aside><div class="side-box"><div class="kicker">${icon('book',16)} Издание</div><p>${esc(source.edition)}</p><h3>Читать источник</h3><ul class="book-links">${source.books.map(b => `<li>${external(b.url,b.name)}</li>`).join('')}</ul></div>
-    <div class="side-box"><h3>В сопоставлениях</h3><ul class="book-links">${related.map(t => `<li>${allLink('#/themes/'+t.id, esc(t.title))}</li>`).join('')}</ul></div></aside></div></div>`;
+function passageBody(p) {
+  return `${p.quote ? `<blockquote>${esc(p.quote)}</blockquote>` : ''}
+    <p><span class="inline-label">${tr('Пересказ','Paraphrase')} · </span>${esc(p.text)}</p>`;
 }
-const levelNames = new Map([
-  ['all', 'Любой охват'],
-  ['majority', `Большинство (от ${majorityMinimum} из ${total})`],
-  ['full', `Все традиции (${total} из ${total})`]
-]);
-for (let n = majorityMinimum - 1; n >= 2; n--) {
-  levelNames.set(n === 2 ? 'pair' : String(n), `Ровно ${n} из ${total}`);
+function readLink(p) {
+  return external(p.url, tr('Открыть перевод','Read the translation'));
 }
-levelNames.set('question', 'Общий вопрос');
-function matchesLevel(theme, level) {
+function sourcePage(s, selected) {
+  const entries = s.passages.map(p => {
+    const comparisons = themes.filter(t => t.evidence.some(e => e.source === s.id && e.passage === p.id));
+    return `<article class="passage${p === selected ? ' selected-passage' : ''}" id="passage-${p.id}" tabindex="-1">
+      <h3><a href="#/sources/${s.id}/${p.id}">${esc(p.loc)}</a></h3>${passageBody(p)}
+      <div class="passage-links">${readLink(p)} ${comparisons.map(t=>link('#/themes/'+t.id,t.title)).join('')}</div>
+    </article>`;
+  }).join('');
+  return crumbs([sections().sources,'#/sources'],[s.name]) +
+    `<div class="source-intro"><div>${region(s)}<h1>${esc(s.name)}</h1><p class="lede">${esc(s.description)}</p>
+      <p class="source-spec">${esc(s.language)} <span>·</span> ${esc(s.scope)}</p></div>${art(s,true)}</div>
+    <div class="reading-grid">
+      <section><div class="reading-title"><h2>${tr('Избранные фрагменты','Selected passages')} (${s.passages.length})</h2></div>${entries}</section>
+      <aside><div class="side-box"><h3>${tr('Издание и перевод','Edition and translation')}</h3><p>${esc(s.edition)}</p>
+        <ul class="book-links">${s.books.map(b => `<li>${external(b.url,b.name)}</li>`).join('')}</ul></div>
+        <div class="side-box"><h3>${sections().themes}</h3>
+          <ul class="book-links">${themes.filter(t => cited(t,s.id)).map(t => `<li>${link('#/themes/'+t.id, t.title)}</li>`).join('')}</ul>
+          ${link('#/themes?source='+s.id, tr('Сравнить с другим текстом','Compare with another text'),'button subtle')}</div>
+      </aside>
+    </div>`;
+}
+
+function readFilters(params) {
+  const topic = params.get('topic'), level = params.get('level');
+  const source = bySource(params.get('source'))?.id || '';
+  const other = bySource(params.get('other'))?.id || '';
+  return {
+    topic: ['life','cosmos'].includes(topic) ? topic : 'all',
+    level: ['majority','full','pair','3','question'].includes(level) ? level : 'all',
+    source, other: other !== source ? other : ''
+  };
+}
+function filterURL(filters) {
+  const params = new URLSearchParams();
+  for (const [k,v] of Object.entries(filters)) if (v && v !== 'all') params.set(k,v);
+  return '#/themes' + (params.toString() ? '?' + params : '');
+}
+function filterMatch(t, {topic, level, source, other}) {
+  if (topic !== 'all' && t.category !== topic) return false;
+  if ((source && !cited(t,source)) || (other && !cited(t,other))) return false;
   if (level === 'all') return true;
-  if (level === 'question') return theme.kind === 'question';
-  if (theme.kind === 'question') return false;
-  const count = coverage.get(theme.id).size;
-  if (level === 'full') return count === total;
-  if (level === 'majority') return count >= majorityMinimum;
-  return count === (level === 'pair' ? 2 : Number(level));
+  if (question(t)) return level === 'question';
+  if (level === 'majority') return count(t) >= majority;
+  if (level === 'full') return count(t) === total;
+  if (level === 'pair') return count(t) === 2;
+  return level === '3' && count(t) >= 3;
 }
-function filteredThemeURL(category, level) {
-  const query = new URLSearchParams();
-  if (category !== 'all') query.set('topic',category);
-  if (level !== 'all') query.set('level',level);
-  return '#/themes' + (query.size ? '?' + query.toString() : '');
+function selectFilter(key, label, options, filters) {
+  return `<label class="level-select">${label}<select id="theme-${key}" data-filter="${key}">${options.map(([id,name]) =>
+    `<option value="${id}"${filters[key] === id ? ' selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
 }
-function themesPage(category, level) {
-  const matches = rankedThemes.filter(t =>
-    (category === 'all' || t.category === category) && matchesLevel(t, level)
-  );
-  const tabs = Object.entries({all:'Все темы', ...categories}).map(([key, label]) => `<a class="tab ${category === key ? 'active' : ''}" ${category === key ? 'aria-current="true"' : ''} href="${filteredThemeURL(key,level)}">${key === 'all' ? '' : icon(key,16)}${label}</a>`).join('');
-  return `<div class="shell inner-page">${crumbs([['Пересечения']])}
-    <div class="page-intro"><div class="kicker">${icon('layers')} Сопоставление традиций</div><h1>Пересечения</h1><p>В начале списка — мотивы с наибольшим числом свидетельств. Общие вопросы с разными ответами вынесены в конец. Выберите тему, чтобы прочитать фрагменты рядом.</p></div>
-    <div class="filter-bar"><nav class="tabs" aria-label="Разделы сравнения">${tabs}</nav>
-    <label class="level-select">Охват <select id="theme-level">${Array.from(levelNames, ([v,n]) => `<option value="${v}" ${v===level?'selected':''}>${n}</option>`).join('')}</select></label></div>
-    <div class="theme-list">${matches.length ? matches.map(themeRow).join('') : `<div class="empty-state"><h3>Такого сопоставления пока нет</h3><p>Можно посмотреть темы с другим числом традиций.</p>${allLink(filteredThemeURL(category,'all'),'Снять фильтр охвата')}</div>`}</div></div>`;
+function themeRow(t, returnUrl) {
+  const url = returnUrl.replace('#/themes', '#/themes/'+t.id);
+  return `<a class="theme-row" href="${esc(url)}"><span class="topic-icon">${icon(t.category,24)}</span>
+    <div class="theme-copy"><span class="eyebrow">${topicLabel(t)}</span>
+      <h3>${esc(t.title)}</h3><p>${esc(t.summary)}</p>
+      <span class="witnesses">${witnesses(t)}</span></div>${fraction(t)}${icon('arrow')}</a>`;
 }
-function themePage(theme) {
-  const sharedQuestion = theme.kind === 'question';
-  const missing = sources.filter(s => !coverage.get(theme.id).has(s.id));
-  const missingWitnesses = missing.length ? `<div class="missing-witnesses">
-    <strong>${sharedQuestion ? 'Пока без фрагмента по этому вопросу' : 'Пока без подтверждающего фрагмента'}</strong>
-    <ul>${missing.map(s => `<li><a href="#/sources/${s.id}">${esc(s.name)}</a></li>`).join('')}</ul></div>` : '';
-  const related = (theme.related || []).map(item => {
-    const source = sourceById.get(item.source);
-    const passage = source.passages.find(p => p.id === item.passage);
-    return `<li><a class="locus" href="#/sources/${source.id}/${passage.id}">${esc(source.name)} · ${esc(passage.loc)}</a><p>${esc(item.note)}</p></li>`;
+function topicLabel(t) {
+  return question(t) ? tr('Общий вопрос','Shared question') :
+    t.category === 'cosmos' ? tr('Общий образ','Shared image') : categoryName('life');
+}
+function comparisons(f) {
+  const title = sections().themes;
+  const levels = [
+    ['all',tr('Все темы','All themes')],
+    ['full',tr('Все источники','All sources')],
+    ['majority',tr(`Большинство (от ${majority})`, `Majority (${majority}+)`)],
+    ['3',tr('От трёх источников','At least three')],
+    ['pair',tr('Два источника','Exactly two')],
+    ['question',tr('Общий вопрос','Shared questions')]
+  ];
+  const books = except => [['',tr('Любой','Any source')], ...sources.filter(s => s.id !== except).map(s => [s.id,s.name])];
+  const rows = themes.filter(t => filterMatch(t,f));
+  const here = filterURL(f);
+  const reset = link('#/themes',tr('Сбросить фильтры','Clear filters'));
+  const tabs = ['all','life','cosmos'].map(topic => {
+    const active = f.topic === topic;
+    const target = {...f,topic};
+    if (!themes.some(t=>filterMatch(t,target))) target.level = 'all';
+    return `<a class="tab${active ? ' active' : ''}" ${active ? 'aria-current="page"' : ''} href="${esc(filterURL(target))}">${topic === 'all' ? tr('Все','All') : categoryName(topic)}</a>`;
   }).join('');
-  const relatedSection = related ? `<section class="related-passages"><h2>Похожее место с другим смыслом</h2>
-    <p>Эти фрагменты вынесены за пределы подсчёта.</p><ul>${related}</ul></section>` : '';
-  const evidence = theme.evidence.map(e => {
-    const s = sourceById.get(e.source);
+  return crumbs([title]) + intro(title,tr(
+    'Выберите один или два текста, чтобы найти общие темы. Числа показывают, в скольких источниках есть свидетельства. Общий вопрос допускает разные ответы.',
+    'Choose one or two texts to find shared themes. The counts include every source with a matching passage. A shared question can have different answers.')) +
+    `<div class="filter-bar"><nav class="tabs" aria-label="${tr('Раздел','Topic')}">${tabs}</nav>
+      ${selectFilter('level',tr('Охват','Coverage'),levels,f)}</div>
+    <div class="pair-filters">
+      ${selectFilter('source',tr('Источник','Source'),books(f.other),f)}
+      ${selectFilter('other',tr('Сравнить с','Compare with'),books(f.source),f)}
+    </div>
+    <div class="result-bar"><span role="status">${tr(`Найдено тем — ${rows.length}`, `Themes · ${rows.length}`)}</span>${rows.length && here !== '#/themes' ? reset : ''}</div>
+    <div class="theme-list">${rows.length ? rows.map(t=>themeRow(t,here)).join('') : noResults(reset)}</div>`;
+}
+
+function evidenceCard(e) {
+  const s = bySource(e.source);
+  const p = s.passages.find(p => p.id === e.passage);
+  return `<article class="evidence">${region(s)}
+    <h2><a href="#/sources/${s.id}">${esc(s.name)}</a></h2>
+    <a class="locus" href="#/sources/${s.id}/${p.id}">${esc(p.loc)} ${icon('arrow',14)}</a>
+    ${passageBody(p)}${e.note ? `<p class="note">${esc(e.note[language])}</p>` : ''}
+    <div class="evidence-link">${readLink(p)}</div></article>`;
+}
+function themePage(t, filters) {
+  const back = filterURL(filters);
+  const absent = sources.filter(s => !cited(t, s.id));
+  const related = t.related?.map(e => {
+    const s = bySource(e.source);
     const p = s.passages.find(p => p.id === e.passage);
-    return `<article class="evidence"><div class="region"><i class="swatch ${s.id}"></i>${esc(s.region)}</div><h2><a href="#/sources/${s.id}">${esc(s.name)}</a></h2>
-      <a class="locus" href="#/sources/${s.id}/${p.id}">${esc(p.loc)}</a>
-      ${p.quote ? `<blockquote>«${esc(p.quote)}»</blockquote>` : ''}
-      <p><span class="inline-label">Пересказ.</span> ${esc(p.text)}</p>
-      ${e.note ? `<p>${esc(e.note)}</p>` : ''}<div class="evidence-link">${external(p.url,'Читать в переводе')}</div></article>`;
+    return `<li>${link(`#/sources/${s.id}/${p.id}`,s.name+' · '+p.loc)}<p>${esc(e.note[language])}</p></li>`;
   }).join('');
-  return `<div class="shell inner-page">${crumbs([['Пересечения','#/themes'],[categories[theme.category], filteredThemeURL(theme.category,'all')]])}
-    <div class="page-intro"><div class="kicker">${icon(theme.category)} ${categories[theme.category]} <span class="kicker-divider">/</span> ${sharedQuestion?'Общий вопрос':'Общий мотив'}</div><h1>${esc(theme.title)}</h1><p>${esc(theme.summary)}</p></div>
-    <div class="editor-note"><div>${fraction(theme)}<strong>${sharedQuestion?'Разные ответы':'Границы сходства'}</strong></div><p>${esc(theme.detail)}</p>${missingWitnesses}</div>
-    <div class="evidence-grid">${evidence}</div>${relatedSection}${allLink(filteredThemeURL(theme.category,'all'),'Другие темы раздела')}</div>`;
+  const chosen = [filters.source,filters.other].filter(Boolean);
+  const weight = e => chosen.includes(e.source) ? chosen.indexOf(e.source) : 2;
+  const ordered = [...t.evidence].sort((a,b) => weight(a) - weight(b));
+  const prompt = t.category === 'life' ? tr('Попробуйте сегодня','Try this today') : tr('Вопрос для размышления','As you read');
+  return crumbs([sections().themes,back],[t.title]) + intro(t.title,t.summary,topicLabel(t)) +
+    `<section class="practice"><div class="eyebrow">${icon('sun')} ${prompt}</div><p>${esc(t.tip)}</p>
+      <span>${tr('От редакции','An editorial suggestion')}</span></section>
+    <div class="editor-note"><div>${fraction(t)} <strong>${question(t) ? tr('Один вопрос, разные ответы','One question, different answers') : tr('Что связывает фрагменты','What the passages share')}</strong></div>
+      <p>${esc(t.detail)}</p></div>
+    <div class="evidence-grid">${ordered.map(evidenceCard).join('')}</div>
+    ${related ? `<section class="related-passages"><h2>${tr('Рядом с темой','A different emphasis')}</h2>
+      <p>${tr('Эти фрагменты в подсчёт не входят.', 'These passages are outside the count.')}</p><ul>${related}</ul></section>` : ''}
+    ${absent.length ? `<div class="missing-witnesses">${tr('В этих источниках мы пока не нашли прямой параллели. Это не означает несогласия.','We have yet to identify a close parallel in these sources. That leaves their position open.')}
+      <ul>${absent.map(s => `<li><a href="#/sources/${s.id}">${esc(s.name)}</a></li>`).join('')}</ul></div>` : ''}
+    <div class="more">${link(back,tr('К списку тем','Back to comparisons'))}${link('#/about',tr('Как мы сравниваем','How we compare'))}</div>`;
 }
-function aboutPage() {
-  return `<div class="shell inner-page">${crumbs([['О проекте']])}<div class="page-intro"><div class="kicker">${icon('sun')} О библиотеке</div><h1>Как устроен атлас</h1><p>«Первоистоки» выросли из простого вопроса: какие мысли повторяются в древних текстах разных народов?</p></div><div class="prose">
-    <h2>Что входит в корпус</h2><p>Для сравнения отобраны древние произведения разных жанров. Закон предписывает поступок, наставление предлагает совет, надгробная надпись рассказывает, за что человек хотел бы остаться в памяти. Свидетельством служит основной текст в русском переводе. При подсчёте учитываем прямое наставление, поступок, который автор хвалит, или прямо названный желательный исход. Жанр и говорящий указаны рядом с фрагментом.</p>
-    <ul class="corpus-about">${sources.map(s => `<li><a href="#/sources/${s.id}">${esc(s.name)}</a> · ${esc(s.region)}</li>`).join('')}</ul>
-    <p>В корпусе представлены первые четыре книги Торы — Бытие, Исход, Левит и Числа. Каждая книга даёт материал для чтения, все четыре вместе представляют одну традицию.</p>
-    <h2>Как считать совпадения</h2><p>Каждая из ${total} традиций получает одну отметку, когда в её тексте найден конкретный фрагмент. Большинство начинается с ${majorityMinimum} из ${total}. Отсутствие отметки означает, что подтверждающий фрагмент пока не приведён. По этому пробелу нельзя судить о взглядах целой традиции.</p>
-    <p>Для практического совета сравнивается поступок, для космологии — образ или представление. Иногда тексты задают один вопрос и дают разные ответы. Такие темы помечены «Общий вопрос» и исключены из подсчёта совпадений. Частота мотива относится только к этому корпусу. Его истинность и возможные связи между текстами — отдельные вопросы.</p>
-    <h2>Как проверить сопоставление</h2><p>Откройте тему, сравните контекст каждого места и перейдите к русскому переводу по ссылке. В кавычках даны слова переводчика. Помета «Пересказ» обозначает редакционное изложение. Название темы и вывод о сходстве также принадлежат составителям атласа.</p>
-    <p class="art-credit">Иллюстрации показывают формы книги и письма. Это художественные образы, а не факсимиле перечисленных памятников.</p>
-    ${allLink('#/themes','Перейти к пересечениям')}</div></div>`;
+function about() {
+  const title = sections().about;
+  const parts = [
+    [tr('Какие тексты здесь собраны','Which texts belong here'),
+      tr('Гимны, законы, поэмы и надписи позволяют услышать разные голоса. В одном тексте отец наставляет сына, в другом сановник рассказывает, за что хотел бы остаться в памяти. В атлас входят сами древние произведения в переводе. Поздние комментарии не дают дополнительных свидетельств.',
+        'A father advises his son. An official describes how he hopes to be remembered. Hymns, laws, poems and inscriptions give us different kinds of evidence. We read the ancient works in translation and keep later commentaries outside the comparison.')],
+    [tr('Как читать числа','Reading the counts'),
+      tr(`Каждый из ${total} источников учитывается в теме один раз. Первые четыре книги Торы считаются вместе. Ригведа и Дхаммапада представляют разные традиции Индии. Большинство начинается с ${majority} источников. Число показывает охват нашей подборки. Оно не доказывает ни истинности совета, ни того, что авторы пришли к нему независимо.`,
+        `Each of the ${total} sources counts once per theme. The first four books of the Torah count together. The Rigveda and Dhammapada represent two traditions from India. A majority starts at ${majority} sources. The count describes this selection. It cannot establish that an idea is true or that the authors reached it independently.`)],
+    [tr('Что считать совпадением','What counts as a parallel'),
+      tr('Мы ищем общий смысл совета, поступка, который автор одобряет, или образа. Например, у Гесиода совет давать соседу связан с взаимностью. Мы показываем этот отрывок рядом с темой помощи нуждающемуся и исключаем из подсчёта. В космологии общий вопрос отмечен отдельно, даже если ответы расходятся.',
+        'We look for a common recommendation, an action the author praises, or an image. Hesiod, for instance, ties giving to a neighbour to reciprocity. We show that passage alongside generosity and leave it out of the count. In cosmology we label shared questions separately, since the answers can differ.')],
+    [tr('Как сверить текст','Checking a reading'),
+      tr('В карточках указаны место и ссылка на перевод. Цитаты выделены отступом, пересказы подписаны. В разных изданиях возможны расхождения в чтении, именах и нумерации стихов. Сопоставления, вопросы и практические упражнения составлены редакцией. Переключатель языка сохраняет открытый фрагмент.',
+        'Each passage has a reference and a link to a translation. Quotations are indented and paraphrases are labelled. Readings, names and verse numbers can differ across editions. The comparisons, questions and daily exercises are our own. Switch languages to see the same passage in the other edition.')]
+  ];
+  return crumbs([title]) + `<article class="prose">${intro(title,tr('Первоистоки — небольшой атлас древних текстов о том, как жить и как устроен мир.', 'Prime Wisdom is a small atlas of ancient texts about how to live and how the world works.'))}
+    ${parts.map(([heading,p])=>`<h2>${heading}</h2><p>${p}</p>`).join('')}
+    <h2>${sections().sources}</h2><ul class="corpus-about">${sources.map(s=>`<li><a href="#/sources/${s.id}">${esc(s.name)}</a> · ${esc(s.scope)}</li>`).join('')}</ul>
+    <p class="art-credit">${tr('Иллюстрации созданы специально для атласа. Они условно передают облик предметов и рукописей.', 'The illustrations were created for this atlas. They are artistic impressions of objects and manuscripts.')}</p>
+    ${link('#/themes',tr('Сравнить тексты','Compare texts'))}</article>`;
 }
-function render() {
-  const [path, query] = location.hash.slice(1).split('?');
-  const [section, id, passageId, extra] = (path||'/').replace(/^\//,'').split('/');
-  const params = new URLSearchParams(query);
-  const category = Object.hasOwn(categories,params.get('topic')) ? params.get('topic') : 'all';
-  const level = levelNames.has(params.get('level')) ? params.get('level') : 'all';
-  let html, title, nav = section || 'home';
-  let selectedPassage;
-  if (!section) {html=homePage(); title='Атлас древней мудрости';}
-  else if (section==='sources' && !id) {html=sourcesPage(); title='Источники';}
-  else if (section==='sources' && sourceById.has(id) && !extra) {
-    const src = sourceById.get(id);
-    selectedPassage = src.passages.find(p => p.id === passageId);
-    if (!passageId || selectedPassage) {html=sourcePage(src,passageId); title=src.name;}
+
+function route() {
+  const [path, query] = (location.hash.slice(1) || '/').split('?');
+  return {path, params: new URLSearchParams(query)};
+}
+function render(switching = false) {
+  const {path, params} = route();
+  const [,section,id,passageId] = path.split('/');
+  const filters = readFilters(params);
+  const menu = sections();
+  let title = menu[section], nav = section, html, selected;
+  if (path === '/') {
+    title = homeTitle();
+    nav = 'home';
+    html = home();
+  } else if (path === '/about') html = about();
+  else if (path === '/sources') html = library(params.get('q') || '');
+  else if (path === '/themes') html = comparisons(filters);
+  else if (/^\/sources\/[\w-]+(\/[\w-]+)?$/.test(path)) {
+    const s = bySource(id);
+    selected = s?.passages.find(p => p.id === passageId);
+    if (s && (!passageId || selected)) {
+      title = selected ? selected.loc + ' · ' + s.name : s.name;
+      html = sourcePage(s,selected);
+    }
+  } else if (/^\/themes\/[\w-]+$/.test(path)) {
+    const t = themes.find(t=>t.id === id);
+    if (t) { title = t.title; html = themePage(t,filters); }
   }
-  else if (section==='themes' && !id) {html=themesPage(category,level); title='Пересечения';}
-  else if (section==='themes' && themeById.has(id) && !passageId) {html=themePage(themeById.get(id)); title=themeById.get(id).title;}
-  else if (section==='about' && !id) {html=aboutPage(); title='О проекте';}
-  if (!html) {title='Страница не найдена'; nav=''; html=`<div class="shell inner-page"><h1>Страница не найдена</h1>${allLink('#/','Вернуться к обзору')}</div>`;}
-  main.innerHTML=html;
-  document.title=`${title} — Первоистоки`;
+  if (!html) {
+    title = tr('Страница не найдена','Page not found');
+    nav = '';
+    html = `<h1>${title}</h1>${link('#/',menu.home)}`;
+  }
+  main.innerHTML = nav === 'home' ? html : `<div class="shell inner-page">${html}</div>`;
+  document.title = title + ' — ' + brand();
   document.querySelectorAll('[data-nav]').forEach(a => {
-    if (a.dataset.nav===nav) a.setAttribute('aria-current','page');
+    if (a.dataset.nav === nav) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
-  if (document.querySelector('#source-query')) searchSources('');
-  const focusTarget = selectedPassage && document.getElementById('passage-'+selectedPassage.id);
-  if (focusTarget) {focusTarget.focus({preventScroll:true}); focusTarget.scrollIntoView();}
-  else if (render.previousPath && render.previousPath===path && section==='themes' && !id) {
-    const control = render.filterFocus === 'theme-level' ? document.querySelector('#theme-level') : document.querySelector('.tab.active');
-    control?.focus({preventScroll:true});
-  } else {
-    if (render.previousPath !== undefined) main.focus({preventScroll:true});
+  const search = document.querySelector('#source-query');
+  if (search) searchSources(search.value);
+  const target = selected && document.getElementById('passage-'+selected.id);
+  if (target) {
+    target.focus({preventScroll:true});
+    target.scrollIntoView();
+  } else if (!switching && previousPath === path && path === '/themes') {
+    document.querySelector(nextFocus || '.tab.active')?.focus({preventScroll:true});
+  } else if (!switching) {
+    if (previousPath) main.focus({preventScroll:true});
     window.scrollTo(0,0);
   }
-  render.previousPath=path || '/';
+  previousPath = path;
+  nextFocus = null;
 }
-document.querySelector('.skip').addEventListener('click',event=>{event.preventDefault();main.focus();main.scrollIntoView();});
-main.addEventListener('input',event=>{if(event.target.id==='source-query') searchSources(event.target.value);});
-main.addEventListener('click',event=>{
-  if(event.target.id==='clear-search'){const input=document.querySelector('#source-query');input.value='';searchSources('');input.focus();}
-  if(event.target.closest('.tab')) render.filterFocus='tab';
+
+document.querySelector('.languages').addEventListener('click', event => {
+  const code = event.target.closest('button')?.dataset.language;
+  if (!validLanguage(code)) return;
+  const url = new URL(location.href);
+  url.searchParams.set('lang',code);
+  history.replaceState(null,'',url);
+  try { localStorage.setItem(storageKey,code); } catch { /* The URL retains the preference. */ }
+  localize(code);
+  render(true);
 });
-main.addEventListener('change',event=>{
-  if(event.target.id==='theme-level'){
-    render.filterFocus='theme-level';
-    const cat=new URLSearchParams(location.hash.split('?')[1]).get('topic') || 'all';
-    location.hash=filteredThemeURL(cat,event.target.value);
+document.querySelector('.skip').addEventListener('click',event => {
+  event.preventDefault();
+  main.focus();
+  main.scrollIntoView();
+});
+function updateSearch(value) {
+  const url = new URL(location.href);
+  url.hash = '/sources' + (value ? '?' + new URLSearchParams({q:value}) : '');
+  history.replaceState(null,'',url);
+  searchSources(value);
+}
+main.addEventListener('input',event => {
+  if (event.target.id === 'source-query') updateSearch(event.target.value);
+});
+main.addEventListener('click',event => {
+  if (event.target.closest('#clear-search')) {
+    const input = document.querySelector('#source-query');
+    input.value = '';
+    updateSearch('');
+    input.focus();
+  }
+  if (event.target.closest('#another')) {
+    dailyIndex++;
+    document.querySelector('#practice').innerHTML = daily();
   }
 });
-window.addEventListener('hashchange',render);
+main.addEventListener('change',event => {
+  const key = event.target.dataset.filter;
+  if (!key) return;
+  const filters = readFilters(route().params);
+  filters[key] = event.target.value;
+  nextFocus = '#theme-' + key;
+  location.hash = filterURL(filters);
+});
+window.addEventListener('hashchange', () => render());
+localize(chooseLanguage());
 render();

@@ -1,21 +1,28 @@
-# Первоистоки
+# Первоистоки · Prime Wisdom
 
-[Открыть атлас](https://slakov.github.io/primeWisdom/)
+[Русский](https://slakov.github.io/primeWisdom/?lang=ru) · [English](https://slakov.github.io/primeWisdom/?lang=en)
 
-Русскоязычный атлас древних текстов. Во втором выпуске 47 фрагментов из шести традиций и 12 тем. В корпус вошли первые четыре книги Торы, гимны «Ригведы», главы «Дао дэ цзина», надпись Шеши, «Труды и дни» Гесиода и шумерские «Поучения Шуруппака».
+A bilingual atlas of ancient texts about daily life and the origins of the world. Browse 86 passages in eight sources, compare 19 themes and explore a short practice for each of the 15 practical themes.
+
+Русско-английский атлас древних текстов о жизни и устройстве мира. В подборке 86 фрагментов, восемь источников и 19 тем. Для каждой из 15 практических тем есть упражнение на день.
+
+## Reading the atlas
+
+- [Browse the library](https://slakov.github.io/primeWisdom/?lang=en#/sources) or search for a word, reference or author.
+- [Explore shared advice](https://slakov.github.io/primeWisdom/?lang=en#/themes?topic=life&level=majority) or [compare two sources](https://slakov.github.io/primeWisdom/?lang=en#/themes?source=torah&other=veda). A majority means at least five of the eight selected sources. Each source counts once per theme. The first four books of the Torah form one source.
+- [Explore cosmology](https://slakov.github.io/primeWisdom/?lang=en#/themes?topic=cosmos). A shared question can have different answers.
+- [Read the selection method](https://slakov.github.io/primeWisdom/?lang=en#/about). The comparisons, paraphrases and practical exercises are editorial. Each passage links to a translation. Similar passages with important differences appear outside the count.
 
 ## Как читать атлас
 
-В разделе «Источники» у каждого текста есть сведения о русском переводе, избранные фрагменты и ссылки на издание. На главной странице показаны практические советы, встречающиеся в большинстве традиций. В разделе «Пересечения» можно выбрать тему и охват. Для шести традиций большинство начинается с четырёх. Семь практических тем проходят этот порог. Каждая традиция учитывается один раз. Общие вопросы с различными ответами отмечены отдельно.
+В [библиотеке](https://slakov.github.io/primeWisdom/?lang=ru#/sources) можно искать по слову и номеру стиха. В [пересечениях](https://slakov.github.io/primeWisdom/?lang=ru#/themes) можно выбрать два текста и увидеть их общие темы. Большинство означает как минимум пять источников из восьми. Каждый источник учитывается один раз. Подсчёт описывает только выбранные тексты. Подробнее о [методе](https://slakov.github.io/primeWisdom/?lang=ru#/about).
 
-## Запуск
+## Development
 
-Откройте `index.html` в браузере. Сайт работает без сборки и внешних зависимостей. Для локального HTTP-сервера выполните `python3 -m http.server 8000` в корне проекта.
+Open `index.html` directly or run `python3 -m http.server 8000` from this directory. No build step, external fonts, API keys or production dependencies are required. The root of `gh-pages` serves the same static files as `main`.
 
-Исходный код находится в ветке `main`. GitHub Pages публикует корень ветки `gh-pages`. Чтобы опубликовать новый коммит из `main`, выполните `git push origin main main:gh-pages` из этой папки.
-
-## Редактирование
-
-- `content.js` содержит источники, фрагменты, ссылки на переводы и сопоставления. Поле `quote` хранит цитату, `text` — редакционный пересказ. Каждое свидетельство ссылается на конкретный фрагмент.
-- `app.js` отвечает за навигацию, поиск и фильтры. У каждого фрагмента и сопоставления есть собственная ссылка.
-- `style.css` и `assets/` содержат оформление и оригинальные иллюстрации. Иллюстрации стилизованы и не воспроизводят конкретные памятники.
+- `content.js` holds the paired Russian and English entries in `window.ATLAS`. Keep source, theme and passage IDs stable for shared links. Check each passage against the linked edition, including its numbering.
+- Each theme references passages by ID in `evidence`. Use `related` with a note in each language for a near match. Use `kind: 'question'` for a shared question. The daily suggestion is drawn from practical themes by local calendar day.
+- `app.js` handles rendering, filtering and navigation. The language switch remembers a preference locally when available. An explicit `?lang=en` or `?lang=ru` takes precedence. Russian is the default.
+- `style.css` and `assets/` provide the responsive layout and original illustrations. Update the cache versions in `index.html` when changing scripts or styles.
+- Run `node check.cjs` to validate paired records, reference integrity, unique sources per comparison, translation URL formats and illustration files. This offline check does not test external server availability.
