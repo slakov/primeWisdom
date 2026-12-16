@@ -1,4 +1,5 @@
 // Both languages share the same source, passage and theme IDs.
+// In the seven audited themes, evidence counts direct prescriptions or explicit evaluations of the same conduct; related parallels do not count.
 window.ATLAS = {
   "sources": [
     {
@@ -547,7 +548,7 @@ window.ATLAS = {
           "id": "surplus",
           "ru": {
             "loc": "Глава 77",
-            "text": "Небесный путь уменьшает избыток там, где много, и восполняет нехватку там, где мало. Среди людей мудрым назван тот, кто отдаёт свой избыток миру.",
+            "text": "Небесный путь уменьшает избыток и восполняет нехватку. Кониси прямо связывает отдачу человеком своего избытка миру с обладанием Тао.",
             "quote": "кто посвящает свой избыток всему миру, тот имеет Тао",
             "url": "https://daodejing.ru/ru/chapters/77"
           },
@@ -615,7 +616,7 @@ window.ATLAS = {
           "id": "enough",
           "ru": {
             "loc": "Глава 46",
-            "text": "В начале главы два образа: при Дао поля возделаны, в годы разлада разводят боевых коней. Затем автор предостерегает от жадности и хвалит способность довольствоваться имеющимся.",
+            "text": "В начале главы Кониси противопоставляет возделанную ниву при соблюдении Тао разведению боевых коней, когда Тао не соблюдается. Заключение порицает жадное стремление приобрести больше и хвалит знание меры.",
             "url": "https://daodejing.ru/ru/chapters/46"
           },
           "en": {
@@ -628,7 +629,7 @@ window.ATLAS = {
           "id": "filial",
           "ru": {
             "loc": "Глава 19",
-            "text": "Автор призывает вернуться к простоте. Один из признаков желанной перемены — дети чтут родителей, а родители любят детей. Так этот фрагмент звучит в переводе Кониси.",
+            "text": "В переводе Кониси почтение детей и любовь родителей ожидаются как следствие отказа от человеколюбия и справедливости. Глава завершает этот ряд призывом к простоте.",
             "quote": "то дети будут почитать своих родителей, а родители будут любить своих детей",
             "url": "https://daodejing.ru/ru/chapters/19"
           },
@@ -1053,7 +1054,7 @@ window.ATLAS = {
           "id": "truth",
           "ru": {
             "loc": "С. 302, строки 35–38, 42–43 по ETCSL",
-            "text": "Отец предостерегает сына от лжи. Неискренние слова могут впоследствии навредить самому говорящему.",
+            "text": "В переводе Афанасьевой отец предостерегает сына от лжи и неискренних слов: они могут впоследствии навредить самому говорящему.",
             "url": "https://azbyka.ru/parkhomenko/wp-content/uploads/2018/01/Avtor_neizvesten_Ot_nachala_nachal._Antologiya_shumerskoi_poezii_Litmir.net_256814_original_cc044.pdf#page=302"
           },
           "en": {
@@ -1079,7 +1080,7 @@ window.ATLAS = {
           "id": "quarrels",
           "ru": {
             "loc": "С. 302, строки 22–27 по ETCSL",
-            "text": "Шуруппак советует сыну держаться в стороне от чужого спора. Если тот не возьмётся разжигать его сам, ссора может утихнуть.",
+            "text": "Шуруппак советует держаться в стороне от чужого спора, дать ему угаснуть самому и не затевать споров.",
             "url": "https://azbyka.ru/parkhomenko/wp-content/uploads/2018/01/Avtor_neizvesten_Ot_nachala_nachal._Antologiya_shumerskoi_poezii_Litmir.net_256814_original_cc044.pdf#page=302"
           },
           "en": {
@@ -1092,7 +1093,7 @@ window.ATLAS = {
           "id": "theft",
           "ru": {
             "loc": "С. 302, строки 28–31 по ETCSL",
-            "text": "Отец запрещает сыну красть и врываться в чужой дом. Он напоминает, как быстро пойманный вор лишается своей силы.",
+            "text": "Отец запрещает красть и врываться в чужой дом; могучего до поимки вора он сравнивает со львом, а пойманного — с рабом.",
             "url": "https://azbyka.ru/parkhomenko/wp-content/uploads/2018/01/Avtor_neizvesten_Ot_nachala_nachal._Antologiya_shumerskoi_poezii_Litmir.net_256814_original_cc044.pdf#page=302"
           },
           "en": {
@@ -1205,7 +1206,7 @@ window.ATLAS = {
           "id": "truth",
           "ru": {
             "loc": "Йасна 31.17",
-            "text": "Кому верить, правдивому человеку или лжецу? Поэт просит дать слово тому, кто знает, и обращается за наставлением к Ахуре Мазде.",
+            "text": "Заратуштра спрашивает, кто убеждает больше — правдивый или лжец. Он противопоставляет знающего обманывающему незнающему и просит Ахуру Мазду о наставлении.",
             "url": "https://religion.wikireading.ru/85535"
           },
           "en": {
@@ -1422,12 +1423,12 @@ window.ATLAS = {
           "id": "giving",
           "ru": {
             "loc": "Глава 17, строфа 224",
-            "text": "В одной строфе собраны три наставления. Говори правду, сдерживай гнев и дай просящему, пусть даже немного.",
+            "text": "В одной строфе собраны три наставления: говорить правду, не поддаваться гневу и дать тому, кто просит, пусть даже о немногом.",
             "url": "https://maznew.narod.ru/books/dhammapada/txt17.htm"
           },
           "en": {
             "loc": "Chapter 17, verse 224",
-            "text": "Three instructions come together in one verse. Tell the truth, keep your anger in check and give when asked, even if you have little.",
+            "text": "Three instructions come together in one verse: speak truthfully, do not yield to anger and give when asked.",
             "url": "https://vipassana.org/canon/khuddaka/dhp1/17.html"
           }
         },
@@ -1467,13 +1468,13 @@ window.ATLAS = {
       "ru": {
         "title": "Делиться с тем, кому недостаёт",
         "summary": "Колосья на краю поля, хлеб для путника, переправа через реку. Щедрость узнают по тому, что получает другой.",
-        "detail": "В Левите хозяин оставляет часть урожая бедному и пришельцу. Ведийский поэт хвалит того, кто накормил голодного. Шеши вспоминает, кому помог переправиться через реку. Китайская глава говорит о передаче избытка, а «Дхаммапада» призывает делиться, даже если дать можно совсем немного.",
+        "detail": "В Левите хозяину велено оставить часть урожая бедному и пришельцу. Ведийский поэт хвалит того, кто накормил голодного. Шеши перечисляет помощь нуждающимся среди своих добрых дел. Глава 77 «Дао дэ цзина» одобряет отдачу избытка миру, а «Дхаммапада» предписывает дать тому, кто просит. У Гесиода иное основание дара — взаимность; этот фрагмент не входит в подсчёт.",
         "tip": "Предложите занятому человеку на выбор готовый ужин или помощь с делом. Сразу назовите время, когда сможете помочь."
       },
       "en": {
         "title": "Give to someone in need",
         "summary": "Grain left at the edge of a field. Bread for a visitor. A lift across a river. What would help the person in front of you?",
-        "detail": "Leviticus leaves part of the harvest for the poor and the foreigner. A Vedic poet praises feeding a hungry guest. Sheshi recalls providing passage for people without boats. The Dao De Jing speaks of redistributing a surplus. The Dhammapada asks even those who have little to give.",
+        "detail": "Leviticus requires farmers to leave part of the harvest for the poor and foreigners. A Vedic poet praises feeding the hungry. Sheshi counts helping those in need among his good deeds. Dao De Jing chapter 77 commends giving one’s surplus to the world, and the Dhammapada tells readers to give when asked. Hesiod’s reciprocal giving is a related but uncounted parallel.",
         "tip": "Ask someone with a busy week which would help more, a cooked meal or an errand. Offer a specific time you can do it."
       },
       "evidence": [
@@ -1487,15 +1488,27 @@ window.ATLAS = {
         },
         {
           "source": "dao",
-          "passage": "surplus"
+          "passage": "surplus",
+          "note": {
+            "ru": "В главе 77 прямо одобрено отдавать свой избыток миру; это поступок человека, а не только описание небесного порядка.",
+            "en": "Chapter 77 explicitly commends a person giving their surplus to the world, not merely a description of heavenly order."
+          }
         },
         {
           "source": "egypt",
-          "passage": "bread"
+          "passage": "bread",
+          "note": {
+            "ru": "Это самоописание добрых дел в погребальной надписи, а не заповедь или независимое подтверждение того, что они были совершены.",
+            "en": "This is a funerary inscription’s commendatory self-portrait, not a commandment or independent proof that the deeds occurred."
+          }
         },
         {
           "source": "dhamma",
-          "passage": "giving"
+          "passage": "giving",
+          "note": {
+            "ru": "Строфа 224 предписывает дать тому, кто просит; в русском переводе не указано, что получатель непременно беден.",
+            "en": "Verse 224 explicitly instructs giving to someone who asks; it does not specifically require the recipient to be poor."
+          }
         }
       ],
       "related": [
@@ -1513,15 +1526,15 @@ window.ATLAS = {
       "id": "truth",
       "category": "life",
       "ru": {
-        "title": "Говорить так, чтобы вам доверяли",
-        "summary": "Свидетель приносит клятву. Два голоса противоречат друг другу. Отец предостерегает сына от хвастовства. Чему верить, когда судишь по словам?",
-        "detail": "Левит и «Дхаммапада» дают прямое наставление. Гесиод говорит о показаниях под присягой, Шеши отвечает за собственную правдивость. В «Ригведе» и Гатах звучит вопрос о том, как отличить правду от лжи. Китайская глава предупреждает об обманчивой красоте речи, а Шуруппак связывает сдержанность с доверием.",
+        "title": "Ценить правдивую речь",
+        "summary": "Одни тексты запрещают ложь, другие хвалят правдивого свидетеля или придают истинной речи особую ценность.",
+        "detail": "Левит, Шуруппак в русском переводе и «Дхаммапада» предостерегают от лжи или прямо призывают говорить правду. Гесиод судит о показаниях свидетеля, Шеши называет правдивость собственной добродетелью. Сома в «Ригведе» поддерживает правдивую речь, а глава 81 «Дао дэ цзина» противопоставляет истину лживому красноречию. Йасна 31.17 рассматривает выбор наставника и приведена отдельно, без включения в подсчёт.",
         "tip": "Прежде чем пересказать новость, отделите то, что видели сами, от того, что слышали от других. Скажите собеседнику, откуда что знаете."
       },
       "en": {
-        "title": "Speak so others can trust you",
-        "summary": "A witness swears an oath. Two voices contradict one another. A father warns his son about boasting. What makes a speaker credible?",
-        "detail": "Leviticus and the Dhammapada give direct instructions. Hesiod considers testimony under oath. Sheshi accounts for his own conduct. The Rigveda and the Gathas ask how to tell truth from falsehood. The Dao De Jing warns that pleasing words can mislead. The Sumerian lines link restraint in speech to trust.",
+        "title": "Value truthful speech",
+        "summary": "Some texts forbid lies; others praise an honest witness or explicitly value words that are true.",
+        "detail": "Leviticus, Shuruppak in the Russian translation, and the Dhammapada forbid lying or urge truthfulness. Hesiod considers testimony under oath; Sheshi presents truthful speech as a virtue. In the Rigveda Soma favours truthful speech, while Dao De Jing chapter 81 contrasts truth with deceptive eloquence. Yasna 31.17 concerns the choice of guidance and is shown separately, outside the count.",
         "tip": "Before passing on a story, separate what you saw from what someone told you. Say which is which."
       },
       "evidence": [
@@ -1531,15 +1544,27 @@ window.ATLAS = {
         },
         {
           "source": "veda",
-          "passage": "true-speech"
+          "passage": "true-speech",
+          "note": {
+            "ru": "Правдивая речь прямо получает поддержку Сомы в противоположность неправдивой; контекст гимна — обвинения и ложная речь.",
+            "en": "The hymn explicitly favours truthful over false speech through Soma’s support, in the context of accusations and false words."
+          }
         },
         {
           "source": "dao",
-          "passage": "words"
+          "passage": "words",
+          "note": {
+            "ru": "У Кониси противопоставлены истина и лживая речь; это оценка правдивости, а не правило о том, как завоевать доверие слушателя.",
+            "en": "Konisi contrasts truth with deceptive speech. This evaluates truthfulness rather than prescribing how to win a listener’s trust."
+          }
         },
         {
           "source": "egypt",
-          "passage": "maat"
+          "passage": "maat",
+          "note": {
+            "ru": "Шеши представляет правдивую речь как одну из своих добродетелей; это самохарактеристика, не универсальная заповедь.",
+            "en": "Sheshi presents speaking truth as one of his virtues; this is a self-description rather than a universal command."
+          }
         },
         {
           "source": "hesiod",
@@ -1549,17 +1574,23 @@ window.ATLAS = {
           "source": "sumer",
           "passage": "truth",
           "note": {
-            "ru": "В оксфордском издании строка о лжи сохранилась не полностью. Яснее читается соседняя мысль о том, что хвастовство подрывает доверие.",
-            "en": "The Oxford edition marks a gap in the warning about lies. The link between boasting and trust survives more clearly."
+            "ru": "В переводе Афанасьевой есть прямой запрет лжи и неискренних слов. В английском ETCSL часть строки о лжи повреждена, но предостережение от хвастовства и неподобающей речи сохранилось.",
+            "en": "Afanasyeva’s Russian translation explicitly forbids lies and insincere speech. In ETCSL the line about lies is damaged, but warnings against boasting and improper speech survive."
           }
-        },
-        {
-          "source": "gathas",
-          "passage": "truth"
         },
         {
           "source": "dhamma",
           "passage": "giving"
+        }
+      ],
+      "related": [
+        {
+          "source": "gathas",
+          "passage": "truth",
+          "note": {
+            "ru": "Йасна 31.17 спрашивает, кто убедительнее — правдивый или лжец, противопоставляет знание обману и обращается к Мазде за наставлением. Здесь выбор духовного наставника, а не прямое наставление самому говорить правду.",
+            "en": "Yasna 31.17 asks whether the truthful person or liar is more persuasive, contrasts knowledge with deception and seeks Mazda’s guidance. Its focus is spiritual guidance rather than a direct instruction to speak truthfully."
+          }
         }
       ]
     },
@@ -1569,13 +1600,13 @@ window.ATLAS = {
       "ru": {
         "title": "Проявлять почтение к родителям",
         "summary": "Выслушать мать без дерзости, позаботиться о стареющих отце и матери. Тексты показывают, в каких поступках дети выражают почтение.",
-        "detail": "Исход обращается к детям с заповедью. Шеши вспоминает, как обращался с отцом и матерью. Шуруппак говорит о тоне разговора, Гесиод осуждает детей, бросающих престарелых родителей. В «Дао дэ цзине» семейная привязанность возвращается с простотой. В «Ригведе» забота Рибху получает одобрение богов. Общее здесь — ценность отношения к родителям. Способы выразить его различны.",
+        "detail": "Исход обращается к детям с заповедью. Шеши представляет почтение к родителям как свою добродетель. Шуруппак говорит о том, как обращаться с матерью и слушать отца; Гесиод осуждает детей, бросающих старых родителей. В «Ригведе» служение Рибху родителям получает одобрение богов. Глава 19 «Дао дэ цзина» описывает возвращение семейной привязанности как следствие иной перемены в обществе; это близкая параллель вне подсчёта.",
         "tip": "Если вы общаетесь с родителями или с тем, кто вас вырастил, спросите, что в последнее время стало труднее. Выслушайте ответ до того, как предлагать помощь."
       },
       "en": {
         "title": "Honour your parents",
         "summary": "Shuruppak listens for respect in the way a son speaks to his mother. Hesiod looks at what children do when their parents grow old.",
-        "detail": "Exodus gives a command. Sheshi looks back on his behaviour. Hesiod pictures a society in decline, while the Dao De Jing imagines the return of family affection. In the Rigveda, the Ribhus win divine favour by restoring their parents’ youth.",
+        "detail": "Exodus gives a command. Sheshi presents respect for his parents as a virtue. Shuruppak advises respectful speech and attention to a father’s counsel; Hesiod condemns children who neglect ageing parents. In the Rigveda the Ribhus’ care for their parents wins divine favour. Dao De Jing chapter 19 predicts the return of family affection as a consequence of other social changes; it is shown as a related parallel, outside the count.",
         "tip": "If you are in touch with a parent or someone who raised you, ask what has become harder lately. Listen before offering help."
       },
       "evidence": [
@@ -1585,27 +1616,41 @@ window.ATLAS = {
         },
         {
           "source": "veda",
-          "passage": "care"
-        },
-        {
-          "source": "dao",
-          "passage": "filial",
+          "passage": "care",
           "note": {
-            "ru": "У Кониси это образ желанного состояния семьи. Формулировки в разных версиях текста различаются.",
-            "en": "The chapter describes the return of family affection. The wording varies between versions of the text."
+            "ru": "Не заповедь детям, а мифологический пример: забота о родителях явно вознаграждается дружбой богов.",
+            "en": "Not a command to children, but a mythic example: service to parents is explicitly rewarded with the gods’ friendship."
           }
         },
         {
           "source": "egypt",
-          "passage": "parents"
+          "passage": "parents",
+          "note": {
+            "ru": "Почтение к родителям — часть перечня добродетелей, которые Шеши приписывает себе.",
+            "en": "Respect for parents is among the virtues Sheshi attributes to himself."
+          }
         },
         {
           "source": "hesiod",
-          "passage": "parents"
+          "passage": "parents",
+          "note": {
+            "ru": "Отказ почитать и кормить старых родителей осуждён через образ нечестивых детей; это не просто нейтральное описание семейной жизни.",
+            "en": "The poem condemns neglect of ageing parents by depicting the children as impious, not merely by describing family life."
+          }
         },
         {
           "source": "sumer",
           "passage": "parents"
+        }
+      ],
+      "related": [
+        {
+          "source": "dao",
+          "passage": "filial",
+          "note": {
+            "ru": "В переводе Кониси почтение детей и любовь родителей — ожидаемое следствие отказа от человеколюбия и справедливости. Это желанное состояние семьи, но не самостоятельное наставление детям. Формулировки рукописных версий различаются.",
+            "en": "In Konisi’s translation, filial respect and parental affection are predicted to return when benevolence and righteousness are abandoned. This is a desired family condition, not an independent instruction to children; the manuscript versions differ."
+          }
         }
       ]
     },
@@ -1718,11 +1763,19 @@ window.ATLAS = {
       "evidence": [
         {
           "source": "torah",
-          "passage": "end-dispute"
+          "passage": "end-dispute",
+          "note": {
+            "ru": "Аврам прямо предлагает Лоту прекратить раздор и даёт ему выбор; совет относится к конкретному спору родственников.",
+            "en": "Abram explicitly calls for an end to the dispute and gives Lot a choice; the advice concerns a particular family dispute."
+          }
         },
         {
           "source": "dao",
-          "passage": "quarrel"
+          "passage": "quarrel",
+          "note": {
+            "ru": "У Кониси последняя фраза главы 8 прямо оценивает отказ от ссор положительно, не только сравнивает человека с водой.",
+            "en": "Konisi’s closing sentence in chapter 8 explicitly commends not quarrelling, beyond the image of water."
+          }
         },
         {
           "source": "hesiod",
@@ -1754,31 +1807,27 @@ window.ATLAS = {
       "ru": {
         "title": "Ценить труд, который даёт урожай",
         "summary": "Игроку предлагают оставить кости и взяться за пашню. Шуруппак напоминает, как коротка жатва, а Гесиод объясняет брату, какой труд наполнит амбар.",
-        "detail": "Исход задаёт ритм работ и отдыха земли. Ведийскому игроку предлагают перейти от костей к плугу. У Гесиода и Шуруппака своевременный труд кормит дом. В китайской главе возделанная земля служит образом страны, живущей в мире. Во всех этих местах выращивание пищи показано как благо.",
+        "detail": "Исход предписывает сев и сбор урожая шесть лет, затем отдых земли. Ведийскому игроку предлагают перейти от костей к плугу. У Гесиода и Шуруппака своевременный труд кормит дом. Глава 46 «Дао дэ цзина» использует возделанную ниву как образ мирного порядка, но не даёт совета земледельцу; этот фрагмент показан отдельно, без включения в подсчёт.",
         "tip": "Выберите одно дело, для которого важно не упустить сезон. Запишите в календарь ближайший шаг, пока есть время его сделать."
       },
       "en": {
         "title": "Tend what feeds you",
         "summary": "A gambler hears a call to trade dice for a plough. Shuruppak counts the fleeting hours of harvest. Hesiod explains how to fill a barn.",
-        "detail": "Exodus sets a rhythm of work and rest for the land. In the Rigveda, farming offers the gambler a livelihood. Hesiod and Shuruppak describe the work behind a full table. In the Dao De Jing, cultivated fields signal a country at peace.",
+        "detail": "Exodus prescribes sowing and reaping for six years, followed by rest for the land. In the Rigveda, farming offers the gambler a livelihood. Hesiod and Shuruppak expressly recommend timely labour to feed the household. Dao De Jing chapter 46 uses cultivated fields as an image of peaceful order rather than prescribing farming; it is shown separately, outside the count.",
         "tip": "Identify one small job you can only do in season. Put the next step on your calendar while there is still time."
       },
       "evidence": [
         {
           "source": "torah",
-          "passage": "fields"
+          "passage": "fields",
+          "note": {
+            "ru": "Заповедь прямо предписывает сев и сбор урожая шесть лет и оставление земли на седьмой год. Это конкретное правило земледелия, не всеобщая похвала труду.",
+            "en": "The law directly prescribes sowing and harvesting for six years and resting the land in the seventh; it is a particular agricultural rule, not a universal praise of labour."
+          }
         },
         {
           "source": "veda",
           "passage": "gambler"
-        },
-        {
-          "source": "dao",
-          "passage": "enough",
-          "note": {
-            "ru": "Возделанные поля здесь служат признаком мирной жизни. Личного наставления пахарю в главе нет.",
-            "en": "Here cultivated fields are a sign of peace. The chapter addresses the condition of a country rather than the work of a particular farmer."
-          }
         },
         {
           "source": "hesiod",
@@ -1788,6 +1837,16 @@ window.ATLAS = {
           "source": "sumer",
           "passage": "harvest"
         }
+      ],
+      "related": [
+        {
+          "source": "dao",
+          "passage": "enough",
+          "note": {
+            "ru": "Глава 46 противопоставляет возделывание нивы при Тао разведению боевых коней без Тао. Это образ мирного порядка, а не наставление трудиться на земле; прямой совет главы — знать меру и не стремиться к избыточному приобретению.",
+            "en": "Chapter 46 contrasts cultivated fields under the Dao with the breeding of warhorses without it. Farming illustrates peaceful order; it is not the conduct prescribed. The chapter directly urges contentment rather than excessive acquisition."
+          }
+        }
       ]
     },
     {
@@ -1796,23 +1855,19 @@ window.ATLAS = {
       "ru": {
         "title": "Не присваивать чужого",
         "summary": "Левит рядом с запретом грабить говорит о задержанной плате работнику. У Гесиода богатство можно отнять и силой, и обманной речью.",
-        "detail": "У Шуруппака и в Левите прямо запрещена кража. Гесиод осуждает достаток, добытый насилием или обманом. В главе 19 «Дао дэ цзина» исчезновение воров — желанный результат отказа от лукавства и погони за выгодой. Это совет всему обществу о причинах воровства. «Дхаммапада» говорит о вреде, который причиняет себе сам вор.",
+        "detail": "У Шуруппака и в Левите прямо запрещена кража. Гесиод осуждает богатство, добытое насилием или обманом. «Дхаммапада» предупреждает о вреде, который причиняет себе берущий неданное. Глава 19 «Дао дэ цзина» связывает исчезновение воров с отказом от лукавства и выгоды; это близкая социальная мысль, но не запрет присваивать чужое, поэтому она не входит в подсчёт.",
         "tip": "Проверьте, остались ли у вас чужая вещь или неоплаченная доля общего счёта. Верните долг сегодня или договоритесь о сроке."
       },
       "en": {
         "title": "Leave others what is theirs",
         "summary": "Leviticus puts withholding wages alongside robbery. Hesiod describes wealth acquired by force or by a deceptive turn of phrase.",
-        "detail": "Shuruppak and Leviticus forbid theft. The Dhammapada describes what taking something without permission does to the taker. Hesiod condemns ill-gotten gains. The Dao De Jing asks what would make theft disappear from society.",
+        "detail": "Shuruppak and Leviticus forbid theft. Hesiod condemns wealth gained by violence or deception. The Dhammapada warns about the harm done to oneself by taking what has not been given. Dao De Jing chapter 19 predicts that thieves will disappear if people abandon cunning and gain; this is a related social observation rather than a prohibition on taking someone else’s property, and is outside the count.",
         "tip": "Look for a borrowed item or an unpaid share of an expense. Return it today, or agree on a date with its owner."
       },
       "evidence": [
         {
           "source": "torah",
           "passage": "property"
-        },
-        {
-          "source": "dao",
-          "passage": "thieves"
         },
         {
           "source": "hesiod",
@@ -1825,6 +1880,16 @@ window.ATLAS = {
         {
           "source": "dhamma",
           "passage": "property"
+        }
+      ],
+      "related": [
+        {
+          "source": "dao",
+          "passage": "thieves",
+          "note": {
+            "ru": "В главе 19 исчезновение воров — предсказанное следствие отказа от лукавства и выгоды. Текст советует устранить причины воровства, но не обращается к человеку с запретом брать чужое.",
+            "en": "Chapter 19 predicts the disappearance of thieves if cunning and gain are abandoned. Its advice concerns the causes of theft, not an instruction to an individual not to take others’ property."
+          }
         }
       ]
     },
@@ -1916,31 +1981,47 @@ window.ATLAS = {
       "ru": {
         "title": "Знать, когда достаточно",
         "summary": "Сколько груза взять в море? Сколько пищи собрать на день? В двух текстах вопрос о мере начинается с количества, которое можно положить на весы.",
-        "detail": "Гесиод советует торговцу оставить большую часть имущества дома. В Исходе мера определяется числом едоков и ритмом субботы. Ведийскому игроку предлагают ценить то, что у него уже есть. В китайской главе довольство достаточным становится правилом жизни. Совпадает совет поставить предел. Основание этого предела в каждом случае своё. «Дхаммапада» называет довольство высшим богатством.",
+        "detail": "Гесиод призывает соблюдать меру, приводя пример риска перегрузить судно или повозку. Исход определяет достаточную порцию манны по числу едоков, с исключением перед субботой. Ведийскому игроку советуют ценить то, что у него есть. Глава 46 «Дао дэ цзина» порицает жадность, а «Дхаммапада» хвалит удовлетворённость. Общее — разумный предел и ценность достаточного, а не единое правило о накоплении.",
         "tip": "Перед покупками запишите, сколько вам действительно нужно. Когда наберёте это количество, остановитесь."
       },
       "en": {
         "title": "Know when you have enough",
         "summary": "How much cargo should go to sea? How much food does a household need for a day? Two texts put a number to a question of restraint.",
-        "detail": "Hesiod would keep most goods safely ashore. Exodus measures manna by the number of people and the day of the week. The Vedic gambler is urged to value what he has. The Dao De Jing and the Dhammapada praise contentment itself.",
+        "detail": "Hesiod counsels moderation through examples of overloading a ship or cart. Exodus sets a sufficient portion of manna by household size, with a special allowance for the Sabbath. The Vedic gambler is urged to value what he has. Dao De Jing chapter 46 condemns greed, and the Dhammapada praises contentment. These are forms of setting a reasonable limit or valuing sufficiency, not one uniform rule about accumulating possessions.",
         "tip": "Before you start shopping, write down the quantity you actually need. Stop once you reach it."
       },
       "evidence": [
         {
           "source": "torah",
-          "passage": "manna"
+          "passage": "manna",
+          "note": {
+            "ru": "Меру пищи предписано устанавливать по числу едоков; перед субботой предусмотрен запас. Это пример достаточного количества в особых обстоятельствах, не общий запрет сбережений.",
+            "en": "The amount of food is explicitly limited by the number of people, with an extra portion for the Sabbath. This is a contextual rule, not a blanket prohibition on saving."
+          }
         },
         {
           "source": "veda",
-          "passage": "gambler"
+          "passage": "gambler",
+          "note": {
+            "ru": "Совет Савитара — ценить уже имеющееся имущество вместо игры; это обращение к игроку, не запрет приобретать имущество.",
+            "en": "Savitr counsels the gambler to value what he already has instead of gambling; this is not a general ban on acquiring property."
+          }
         },
         {
           "source": "dao",
-          "passage": "enough"
+          "passage": "enough",
+          "note": {
+            "ru": "В отличие от начала о пашне, заключение главы прямо хвалит знание меры и порицает жадность.",
+            "en": "Unlike the opening image of farming, the conclusion explicitly commends knowing when one has enough and condemns greed."
+          }
         },
         {
           "source": "hesiod",
-          "passage": "cargo"
+          "passage": "cargo",
+          "note": {
+            "ru": "Стих 694 обобщает пример перевозки грузов до совета соблюдать меру. Речь о разумной мере и риске, не об отказе от богатства.",
+            "en": "Line 694 generalizes the examples of carrying cargo into counsel about moderation. The focus is prudent limits and risk, not renunciation of wealth."
+          }
         },
         {
           "source": "dhamma",

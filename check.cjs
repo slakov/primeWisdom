@@ -62,6 +62,31 @@ const passages = sources.reduce((n,s) => n+s.passages.length,0);
 const majority = themes.filter(t => t.category === 'life' && !t.kind && t.evidence.length > sources.length / 2);
 console.log(sources.length, 'sources,', passages, 'passages,', themes.length, 'themes,', majority.length, 'majority themes');
 
+// Evidence audit (2026-12-16): guard the distinction between direct
+// agreement and thematic similarity in the seven reviewed themes.
+const reviewedCounts = {
+  generosity: 5, truth: 7, parents: 5, quarrels: 5,
+  fieldwork: 4, property: 4, enough: 5
+};
+const themeById = id => themes.find(t => t.id === id);
+for (const [id, count] of Object.entries(reviewedCounts)) {
+  assert.equal(themeById(id).evidence.length, count, id + ' direct agreement');
+}
+for (const [id, source] of [
+  ['fieldwork', 'dao'], ['property', 'dao'], ['parents', 'dao'], ['truth', 'gathas']
+]) {
+  const t = themeById(id);
+  assert(!t.evidence.some(e => e.source === source), id + ' must not count ' + source);
+  assert(t.related.some(e => e.source === source && e.note.ru && e.note.en), id + ' related');
+}
+assert(themeById('enough').evidence.some(e => e.source === 'dao' && e.passage === 'enough'));
+assert(themeById('quarrels').evidence.some(e => e.source === 'dao'));
+assert.equal(sources.length, 8);
+assert.equal(passages, 86);
+assert.equal(themes.length, 19);
+assert.equal(majority.length, 9);
+console.log('Evidence audit regression checks passed (seven themes)');
+
 // Exercise exactly the search function used by app.js, not a second
 // implementation of the matcher. Compare IDs as well as result counts.
 const createLibrarySearch = require('./search.js');
