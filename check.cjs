@@ -61,3 +61,173 @@ for (const t of themes) {
 const passages = sources.reduce((n,s) => n+s.passages.length,0);
 const majority = themes.filter(t => t.category === 'life' && !t.kind && t.evidence.length > sources.length / 2);
 console.log(sources.length, 'sources,', passages, 'passages,', themes.length, 'themes,', majority.length, 'majority themes');
+
+// Exercise exactly the search function used by app.js, not a second
+// implementation of the matcher. Compare IDs as well as result counts.
+const createLibrarySearch = require('./search.js');
+const search = createLibrarySearch(window.ATLAS);
+let searchChecks = 0;
+function expectQuery(run, query, expected) {
+  assert.deepEqual(run(query), expected, 'Search: ' + JSON.stringify(query));
+  searchChecks++;
+}
+const result = entries => new Map(entries.map(([source, ids]) => [source, new Set(ids)]));
+function allPassages(id) {
+  return result([[id, sources.find(s => s.id === id).passages.map(p => p.id)]]);
+}
+const generosity = result([
+  ['torah', ['gleaning']], ['veda', ['giving']], ['dao', ['surplus']],
+  ['egypt', ['bread']], ['dhamma', ['enmity', 'giving']]
+]);
+for (const query of ['щедрость', 'ЩЕДРОСТИ', 'щедрости', 'щедростью', 'ще\u0301дрость',
+  'generosity', 'generosities']) expectQuery(search, query, generosity);
+for (const query of ['Ригведа', 'Ригведы', 'РИГВЕДОЙ', 'Ригведе', 'Rigveda', 'rigveda rigveda']) {
+  expectQuery(search, query, allPassages('veda'));
+}
+for (const query of ['Dhammapada', 'Dhammapāda', 'DHAMMAPA\u0304DA', 'Дхаммапада', 'Дхаммапады']) {
+  expectQuery(search, query, allPassages('dhamma'));
+}
+
+// Additional inflections must return identical passage and source IDs.
+for (const [base, ...variants] of [
+  ['гнев', 'гнева', 'гневом'],
+  ['родитель', 'родители', 'родителями'],
+  ['отец', 'отца', 'отцом'],
+  ['семья', 'семьи', 'семьёй'],
+  ['справедливость', 'справедливости', 'справедливостью'],
+  ['звёзды', 'звезды', 'звезда', 'звёзд'],
+  ['время', 'времени', 'временем'],
+  ['parents', 'parent'],
+  ['give', 'gives', 'gave', 'giving'],
+  ['enemies', 'enemy'],
+  ['Йасна', 'И\u0306асна']
+]) {
+  const expected = search(base);
+  assert([...expected.values()].some(ids => ids.size), 'Empty baseline: ' + base);
+  for (const query of variants) expectQuery(search, query, expected);
+}
+
+// Bilingual AND queries, exact reference numbers, duplicate terms,
+// punctuation and whitespace.
+for (const query of ['Ригведы generosity', 'Rigveda щедрости', 'щедрость, Ригведа',
+  'Rigveda\u00a0 щедрости']) expectQuery(search, query, result([['veda', ['giving']]]));
+for (const query of ['Dhammapāda 223', 'Дхаммапады: 223', 'Dhammapada ２２３']) {
+  expectQuery(search, query, result([['dhamma', ['enmity']]]));
+}
+expectQuery(search, 'Dhammapāda гнева', result([['dhamma', ['anger', 'giving']]]));
+expectQuery(search, 'Ригведа 117', result([['veda', ['giving']]]));
+for (const query of ['Ригведа 17', 'Dhammapada 22', 'Dhammapada 2223', 'Риг',
+  'щедрость несуществующееслово', '!!! —', 'семь', 'вес']) {
+  expectQuery(search, query, new Map());
+}
+const browse = result(sources.map(s => [s.id, []]));
+for (const query of ['', ' \t\n']) expectQuery(search, query, browse);
+
+// Controlled records isolate false positives from legitimate matches in
+// the real corpus (e.g. war may genuinely occur elsewhere in the atlas).
+const fixture = createLibrarySearch({
+  sources: [{
+    id: 'test',
+    ru: {name: 'Образец'},
+    en: {name: 'Sample', description: 'catalogue'},
+    passages: [
+      {id: 'words', ru: {text: 'богатство помощь семья друг часть вода майка'},
+        en: {text: 'warm hearth reward news hoping Dhammapāda', loc: 'Verse 117'}},
+      {id: 'grammar', ru: {text: 'друго́й ча́сто водить читают'},
+        en: {text: 'hopping cooked'}},
+      {id: 'numbers', ru: {text: 'и\u0306асна'}, en: {loc: 'Verse 17'}}
+    ]
+  }],
+  themes: []
+});
+for (const query of ['war', 'he', 'ward', 'new', 'бог', 'по', 'семь', 'маика', 'иасна', '1']) {
+  expectQuery(fixture, query, new Map());
+}
+for (const query of ['warm', 'hope', 'Dhammapada', 'семьёй', 'друга', 'частью', 'воды', 'маи\u0306ка', '117']) {
+  expectQuery(fixture, query, result([['test', ['words']]]));
+}
+for (const query of ['hop', 'cook', 'другого', 'часто', 'водить', 'читать']) {
+  expectQuery(fixture, query, result([['test', ['grammar']]]));
+}
+for (const query of ['Йасна', '17']) expectQuery(fixture, query, result([['test', ['numbers']]]));
+expectQuery(fixture, 'catalogue', result([['test', []]]));
+expectQuery(fixture, 'Sample warm', result([['test', ['words']]]));
+expectQuery(fixture, 'Sample catalogue warm', new Map());
+console.log(searchChecks, 'bilingual search regression checks passed');
+
+// Smoke-test the actual browser scripts in their HTML load order using a
+// minimal DOM stub. This checks integration and localized result markup;
+// it is not a layout or real-browser test.
+const vm = require('node:vm');
+const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+const scripts = [...html.matchAll(/<script defer src="([^"?]+)(?:\?[^"]*)?"><\/script>/g)]
+  .map(match => match[1]);
+assert.deepEqual(scripts, ['content.js', 'search.js', 'app.js']);
+const elements = new Map();
+const element = selector => {
+  if (!elements.has(selector)) elements.set(selector, {
+    listeners: new Map(),
+    addEventListener(type, fn) { this.listeners.set(type, fn); },
+    setAttribute() {}, focus() {}, scrollIntoView() {}
+  });
+  return elements.get(selector);
+};
+const mainNode = element('#main');
+Object.defineProperty(mainNode, 'innerHTML', {
+  get() { return this.markup; },
+  set(markup) {
+    this.markup = markup;
+    const match = markup.match(/<input id="source-query"[^>]*value="([^"]*)"/);
+    if (match) element('#source-query').value = match[1];
+    else elements.delete('#source-query');
+  }
+});
+const location = new URL('https://example.test/?lang=ru#/sources?q=щедрости');
+const document = {
+  documentElement: {},
+  querySelector(selector) {
+    return selector === '#source-query' ? elements.get(selector) || null : element(selector);
+  },
+  querySelectorAll() { return []; }
+};
+const context = vm.createContext({
+  document, location, URL, URLSearchParams,
+  history: {replaceState(_state, _title, url) { location.href = String(url); }},
+  localStorage: {getItem() { return null; }, setItem() {}},
+  addEventListener() {}, scrollTo() {}
+});
+context.window = context;
+for (const script of scripts) vm.runInContext(fs.readFileSync(path.join(__dirname, script), 'utf8'), context, {filename: script});
+const resultsMarkup = () => element('#library-results').innerHTML;
+const passageLinks = () => [...resultsMarkup().matchAll(/class="hit" href="([^"]+)"/g)].map(match => match[1]);
+assert.equal(document.documentElement.lang, 'ru');
+assert.equal(element('#results-count').textContent, 'Источников — 5 · Фрагментов — 6');
+assert.equal(element('#source-query').value, 'щедрости');
+const ruLinks = passageLinks();
+assert.equal(ruLinks.length, 6);
+assert.match(resultsMarkup(), /Найденные фрагменты/);
+element('.languages').listeners.get('click')({target: {closest: () => ({dataset: {language: 'en'}})}});
+assert.equal(document.documentElement.lang, 'en');
+assert.equal(location.searchParams.get('lang'), 'en');
+assert.equal(element('#source-query').value, 'щедрости');
+assert.equal(element('#results-count').textContent, 'Sources · 5 / Passages · 6');
+assert.deepEqual(passageLinks(), ruLinks);
+assert.match(resultsMarkup(), /Matching passages/);
+function inputQuery(value) {
+  const target = element('#source-query');
+  target.id = 'source-query';
+  target.value = value;
+  mainNode.listeners.get('input')({target});
+}
+inputQuery('Dhammapāda');
+assert.equal(passageLinks().length, 11);
+assert.equal(new URLSearchParams(location.hash.split('?')[1]).get('q'), 'Dhammapāda');
+inputQuery('Dhammapada 22');
+assert.match(resultsMarkup(), /No matches found/);
+assert.equal(passageLinks().length, 0);
+mainNode.listeners.get('click')({target: {closest: selector => selector === '#clear-search' ? {} : null}});
+assert.equal(element('#source-query').value, '');
+assert.equal(element('#results-count').textContent, 'Sources · 8');
+assert.equal((resultsMarkup().match(/class="source-card"/g) || []).length, 8);
+assert.equal(passageLinks().length, 0);
+console.log('Browser-script integration smoke check passed (Node VM, static HTML order, RU/EN switch, query URL, clear search)');

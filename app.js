@@ -165,59 +165,21 @@ function library(q) {
     <input id="source-query" type="search" value="${esc(q)}" aria-label="${tr('Поиск по текстам','Search sources')}" placeholder="${tr('Например, гнев или Гесиод', 'Try anger or Hesiod')}"></label>
     <span id="results-count" role="status"></span></div><div id="library-results"></div>`;
 }
-// Index both editions together so translated results survive a language change.
-const tokens = text => text.toLowerCase().replace(/ё/g,'е').match(/[\p{L}]+|\d+/gu) || [];
-const topicKeywords = {
-  generosity: 'generosity generous giving kindness щедрость щедрый помощь',
-  truth: 'truth trust honesty honest lies правда честность доверие ложь',
-  parents: 'family parents mother father семья родители мать отец',
-  enmity: 'kindness enemies hostility доброта вражда враг',
-  quarrels: 'quarrel conflict dispute ссора спор конфликт',
-  fieldwork: 'work farming harvest труд урожай земледелие',
-  property: 'property theft stealing собственность кража воровство',
-  justice: 'justice fairness judgment суд справедливость тяжба',
-  vulnerable: 'protection vulnerable weak защита слабый уязвимость',
-  enough: 'restraint moderation contentment мера умеренность достаток',
-  anger: 'anger angry rage гнев злость ярость',
-  listening: 'listening advice слушать совет',
-  deeds: 'deeds promises action дела обещание поступки',
-  speech: 'speech words речь слова',
-  hospitality: 'hospitality guest traveller гостеприимство гость путник',
-  waters: 'water darkness вода тьма',
-  origins: 'creation universe origins начало творение мир',
-  'sky-earth': 'heaven earth sky небо земля',
-  'sky-calendar': 'seasons stars calendar time сезоны звёзды календарь время'
-};
-const searchIndex = new Map();
-function indexLibrary() {
-  const values = (record, fields) => ['ru','en'].flatMap(lang => fields.map(key => record[lang][key]));
-  for (const s of window.ATLAS.sources) {
-    const name = values(s,['name','region','language']);
-    searchIndex.set(s.id, tokens([...name,...values(s,['scope','blurb','description','edition'])].join(' ')));
-    for (const p of s.passages) {
-      const topics = window.ATLAS.themes
-        .filter(t => t.evidence.some(e => e.source === s.id && e.passage === p.id))
-        .flatMap(t => [...values(t,['title']),topicKeywords[t.id]]);
-      searchIndex.set(s.id+'/'+p.id, tokens([...name,...values(p,['loc','text','quote']),...topics].join(' ')));
-    }
-  }
-}
+// The index contains both language editions and is built only once.
+const searchLibrary = window.createLibrarySearch(window.ATLAS);
 function searchSources(q) {
-  if (!searchIndex.size) indexLibrary();
-  const words = [...new Set(tokens(q))];
-  const matches = key => !q.trim() || (words.length > 0 && words.every(word =>
-    searchIndex.get(key).some(token => /^\d/.test(word) ? token === word : token.startsWith(word))));
+  const matches = searchLibrary(q);
   const hits = [];
-  const cards = sources.filter(s => {
-    const passages = s.passages.filter(p => matches(s.id+'/'+p.id));
-    if (q.trim()) for (const p of passages) {
+  const cards = sources.filter(s => matches.has(s.id));
+  for (const s of cards) {
+    for (const p of s.passages) {
+      if (!matches.get(s.id).has(p.id)) continue;
       const labels = themes.filter(t => t.evidence.some(e => e.source === s.id && e.passage === p.id));
       hits.push(`<a class="hit" href="#/sources/${s.id}/${p.id}">
         <span class="locus">${esc(s.name)} · ${esc(p.loc)}</span><p>${esc(p.text)}</p>
         ${labels.length ? `<span class="witnesses">${labels.map(t => esc(t.title)).join(' · ')}</span>` : ''}</a>`);
     }
-    return passages.length || matches(s.id);
-  });
+  }
   document.querySelector('#results-count').textContent = tr(`Источников — ${cards.length}`, `Sources · ${cards.length}`) +
     (q.trim() ? tr(` · Фрагментов — ${hits.length}`,` / Passages · ${hits.length}`) : '');
   document.querySelector('#library-results').innerHTML = !cards.length
