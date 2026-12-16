@@ -84,8 +84,35 @@ assert(themeById('quarrels').evidence.some(e => e.source === 'dao'));
 assert.equal(sources.length, 8);
 assert.equal(passages, 86);
 assert.equal(themes.length, 19);
-assert.equal(majority.length, 9);
-console.log('Evidence audit regression checks passed (seven themes)');
+assert.equal(majority.length, 5);
+
+// Second pass (2026-12-16): require exact bilingual evidence and related
+// passage membership, not just totals. This prevents swapping a near
+// match into the count while removing a valid direct agreement.
+const extended = {
+  enmity: [['torah/enemy', 'dao/hatred', 'dhamma/enmity'], []],
+  justice: [['torah/judgment', 'hesiod/judgment'], ['sumer/judgment', 'dhamma/judgment', 'egypt/judging']],
+  vulnerable: [['torah/protect', 'egypt/weak', 'hesiod/vulnerable'], ['gathas/protection']],
+  anger: [['dao/temper', 'gathas/anger', 'dhamma/anger'], ['torah/jacob-anger', 'veda/varuna-anger']],
+  listening: [['torah/jethro', 'hesiod/counsel', 'sumer/listen', 'dhamma/learning'], ['dao/hear-dao', 'gathas/choice']],
+  deeds: [['veda/cups', 'torah/vow', 'dhamma/deeds'], ['egypt/maat', 'dao/rash-promise', 'gathas/deeds']],
+  speech: [['hesiod/taunt', 'torah/slander', 'sumer/curse', 'dhamma/speech'], ['dao/many-words', 'veda/sieve']],
+  hospitality: [['veda/giving', 'gathas/shelter'], ['hesiod/vulnerable', 'torah/guests']]
+};
+const refs = entries => entries.map(e => e.source + '/' + e.passage).sort();
+for (const [id, [direct, related]] of Object.entries(extended)) {
+  const t = themeById(id);
+  assert.deepEqual(refs(t.evidence), direct.sort(), id + ' direct evidence IDs');
+  assert.deepEqual(refs(t.related || []), related.sort(), id + ' related passage IDs');
+  for (const e of [...t.evidence, ...(t.related || [])]) required(e.note, langs);
+}
+assert.equal(themeById('anger').ru.title, 'Сдерживать гнев');
+assert.equal(themeById('anger').en.title, 'Restrain anger');
+assert.match(themeById('anger').ru.detail, /современное упражнение/);
+assert.match(themeById('anger').en.detail, /modern exercise/);
+assert.deepEqual(majority.map(t => t.id).sort(), ['enough', 'generosity', 'parents', 'quarrels', 'truth']);
+console.log('Evidence audit regression checks passed (all fifteen practical themes)');
+
 
 // Exercise exactly the search function used by app.js, not a second
 // implementation of the matcher. Compare IDs as well as result counts.
@@ -215,11 +242,12 @@ const document = {
   },
   querySelectorAll() { return []; }
 };
+const windowEvents = new Map();
 const context = vm.createContext({
   document, location, URL, URLSearchParams,
   history: {replaceState(_state, _title, url) { location.href = String(url); }},
   localStorage: {getItem() { return null; }, setItem() {}},
-  addEventListener() {}, scrollTo() {}
+  addEventListener(type, fn) { windowEvents.set(type, fn); }, scrollTo() {}
 });
 context.window = context;
 for (const script of scripts) vm.runInContext(fs.readFileSync(path.join(__dirname, script), 'utf8'), context, {filename: script});
@@ -256,3 +284,30 @@ assert.equal(element('#results-count').textContent, 'Sources · 8');
 assert.equal((resultsMarkup().match(/class="source-card"/g) || []).length, 8);
 assert.equal(passageLinks().length, 0);
 console.log('Browser-script integration smoke check passed (Node VM, static HTML order, RU/EN switch, query URL, clear search)');
+
+// Verify that the published UI uses the audited membership in both
+// languages, rather than counting a related passage as direct evidence.
+function navigate(hash) {
+  location.hash = hash;
+  windowEvents.get('hashchange')();
+}
+function chooseLanguage(code) {
+  element('.languages').listeners.get('click')({target: {closest: () => ({dataset: {language: code}})}});
+}
+for (const lang of langs) {
+  chooseLanguage(lang);
+  navigate('#/themes?topic=life&level=majority');
+  assert.match(mainNode.innerHTML, lang === 'ru' ? /Найдено тем — 5/ : /Themes · 5/);
+  const links = [...mainNode.innerHTML.matchAll(/href="#\/themes\/([a-z-]+)\?/g)].map(m => m[1]);
+  assert.deepEqual([...new Set(links)].sort(), ['enough', 'generosity', 'parents', 'quarrels', 'truth']);
+  for (const [id, [direct, related]] of Object.entries(extended)) {
+    navigate('#/themes/' + id);
+    const markup = mainNode.innerHTML;
+    assert.equal((markup.match(/<article class="evidence">/g) || []).length, direct.length, lang + ' ' + id);
+    const relatedMarkup = markup.match(/<section class="related-passages">([\s\S]*?)<\/section>/)?.[1] || '';
+    assert.equal((relatedMarkup.match(/<li>/g) || []).length, related.length, lang + ' ' + id);
+    for (const ref of related) assert.ok(relatedMarkup.includes('#/sources/' + ref), lang + ' ' + ref);
+    if (related.length) assert.ok(relatedMarkup.includes(lang === 'ru' ? 'Эти фрагменты в подсчёт не входят.' : 'These passages are outside the count.'));
+  }
+}
+console.log('Majority filter and direct/related rendering checks passed (RU/EN, eight themes)');

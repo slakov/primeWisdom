@@ -1,5 +1,5 @@
 // Both languages share the same source, passage and theme IDs.
-// In the seven audited themes, evidence counts direct prescriptions or explicit evaluations of the same conduct; related parallels do not count.
+// Practical themes count direct prescriptions or explicit evaluations of the same conduct in context; related parallels do not count.
 window.ATLAS = {
   "sources": [
     {
@@ -683,12 +683,12 @@ window.ATLAS = {
           "ru": {
             "loc": "Глава 63",
             "url": "https://daodejing.ru/ru/chapters/63",
-            "text": "В переводе Кониси доверия не заслуживает согласие, которого добились слишком легко. В английском переводе Легга тот, кто с лёгкостью обещает, редко держит слово."
+            "text": "Кониси пишет, что легко достигнутое согласие не заслуживает доверия. Легг предостерегает от лёгкого обещания, за которым мало верности."
           },
           "en": {
             "loc": "Chapter 63",
             "url": "https://daodejing.ru/en/chapters/63",
-            "text": "In James Legge’s translation, someone who makes promises lightly keeps few of them. The Russian translator Konishi speaks of an agreement reached too easily to inspire trust."
+            "text": "Konishi questions the trustworthiness of agreement obtained too easily. Legge warns that a person who promises lightly is unlikely to be faithful to that promise."
           }
         },
         {
@@ -1219,12 +1219,12 @@ window.ATLAS = {
           "id": "protection",
           "ru": {
             "loc": "Йасна 34.5",
-            "text": "Поэт обращается к Мазде с просьбой о защите для бедняка, который на него уповает.",
+            "text": "Заратуштра обращается к Мазде за защитой для себя как нуждающегося и зависимого от него человека.",
             "url": "https://religion.wikireading.ru/85538"
           },
           "en": {
             "loc": "Yasna 34.5",
-            "text": "The poet appeals to Mazda for protection on behalf of someone in need who depends on him.",
+            "text": "Zarathustra asks Mazda for protection, identifying himself as the needy dependent.",
             "url": "https://zoroastrian.org/wp-content/uploads/2024/10/the-gathas-of-zarathustra-insler-1975.pdf#page=63"
           }
         },
@@ -1271,12 +1271,12 @@ window.ATLAS = {
           "id": "shelter",
           "ru": {
             "loc": "Йасна 51.12",
-            "text": "Заратуштра упрекает человека, который отказал ему в приюте у моста, хотя оба его животных дрожали от холода.",
+            "text": "Заратуштра порицает Кави, не приютившего его при переправе. Русский перевод упоминает зиму и самого Заратуштру с двумя продрогшими животными.",
             "url": "https://religion.wikireading.ru/85547"
           },
           "en": {
             "loc": "Yasna 51.12",
-            "text": "Zarathustra reproaches the man who turned him away at a bridge while both of his animals shivered in the cold.",
+            "text": "Zarathustra reproaches a Kavi who rejected him at a place rendered Earth-bridge, even though his two draft animals were trembling from travel and cold.",
             "url": "https://zoroastrian.org/wp-content/uploads/2024/10/the-gathas-of-zarathustra-insler-1975.pdf#page=113"
           }
         }
@@ -1672,15 +1672,27 @@ window.ATLAS = {
       "evidence": [
         {
           "source": "torah",
-          "passage": "enemy"
+          "passage": "enemy",
+          "note": {
+            "ru": "Прямое требование помочь даже врагу; пример доброго поступка, а не только отказа от мести.",
+            "en": "An explicit duty to help even an enemy: a positive act, not merely refraining from revenge."
+          }
         },
         {
           "source": "dao",
-          "passage": "hatred"
+          "passage": "hatred",
+          "note": {
+            "ru": "Кониси и Легг прямо рекомендуют отвечать добром на причинённую обиду или вражду.",
+            "en": "Both Konishi and Legge directly commend responding to an injury or hostility with goodness."
+          }
         },
         {
           "source": "dhamma",
-          "passage": "enmity"
+          "passage": "enmity",
+          "note": {
+            "ru": "Строфа прямо противопоставляет злу добро, а гневу — отсутствие гнева.",
+            "en": "The verse directly urges goodness in response to wrongdoing and non-anger in response to anger."
+          }
         }
       ]
     },
@@ -1897,29 +1909,33 @@ window.ATLAS = {
       "id": "justice",
       "category": "life",
       "ru": {
-        "title": "Справедливо разбирать тяжбу",
-        "summary": "Кого слышит судья, когда перед ним двое? Шеши гордится решением, которое устроило обоих. Гесиод хвалит город, где правый суд доступен и чужеземцу.",
-        "detail": "Исход запрещает решать тяжбу под давлением большинства или ради подарка. Гесиод судит о городе по тому, могут ли свои и чужие рассчитывать на правый суд. Шеши называет мерилом своего решения удовлетворение обоих истцов. Это три понимания того, что делает разбирательство достойным.",
+        "title": "Судить справедливо, без пристрастия",
+        "summary": "Две традиции прямо требуют правого суда независимо от давления и положения сторон.",
+        "detail": "Исход запрещает решать тяжбу под давлением большинства, из-за подкупа или в зависимости от бедности стороны. Гесиод требует правого суда и для местного жителя, и для чужеземца. Шеши гордится удовлетворением обоих истцов, но оно не гарантирует беспристрастности. Шуруппак говорит о состоянии судящего, а «Дхаммапада» — о взвешивании правого и неправого и беспристрастном наставлении (в английском переводе — суждении). Эти три параллели не засчитываются.",
         "tip": "Прежде чем рассудить спор, изложите позицию каждой стороны одним предложением. Спросите обоих, что вы упустили."
       },
       "en": {
-        "title": "Give both sides a fair hearing",
-        "summary": "Sheshi takes pride in a judgment both parties could accept. Hesiod praises a city where even a stranger can expect justice.",
-        "detail": "Exodus warns against following a crowd or accepting a bribe. Hesiod asks whether locals and outsiders get fair decisions. Sheshi remembers the satisfaction of both parties. The three accounts offer different tests of a worthy judgment.",
+        "title": "Judge disputes fairly and impartially",
+        "summary": "Two traditions explicitly commend fair judgments regardless of social status or pressure.",
+        "detail": "Exodus forbids court decisions distorted by crowds, bribes or poverty. Hesiod commends just verdicts for locals and outsiders alike. Sheshi values satisfying both parties, which does not by itself establish impartiality. Shuruppak deals with the state of the judge; the Dhammapada concerns weighing right and wrong and impartial guidance (judgment in English). These three parallels are outside the count.",
         "tip": "Before deciding a dispute, describe each side’s concern in a sentence. Ask each person what you have missed."
       },
       "evidence": [
         {
           "source": "torah",
-          "passage": "judgment"
-        },
-        {
-          "source": "egypt",
-          "passage": "judging"
+          "passage": "judgment",
+          "note": {
+            "ru": "Запреты на подкуп, давление толпы и пристрастие к бедному или против него прямо относятся к справедливости суда.",
+            "en": "The prohibitions on bribery, crowd pressure and bias for or against the poor directly concern impartial adjudication."
+          }
         },
         {
           "source": "hesiod",
-          "passage": "judgment"
+          "passage": "judgment",
+          "note": {
+            "ru": "Правый суд должен быть доступен и местным, и чужим; это прямо одобряется.",
+            "en": "Just verdicts for residents and strangers alike are explicitly commended."
+          }
         }
       ],
       "related": [
@@ -1935,8 +1951,16 @@ window.ATLAS = {
           "source": "dhamma",
           "passage": "judgment",
           "note": {
-            "ru": "В английском переводе ясно сказано о справедливом суждении. В русском на первом плане беспристрастность наставника. Судебная тяжба в обоих переводах прямо не названа.",
-            "en": "The English version stresses fair judgment and the Russian highlights impartial guidance. A dispute in court is not explicit in both readings."
+            "ru": "В русском переводе — взвешивание правого и неправого и бесстрастное руководство, в английском — беспристрастное суждение. Судебная тяжба не названа в обоих переводах.",
+            "en": "Russian stresses weighing right and wrong and dispassionate guidance; English stresses impartial judgment. A legal dispute is not explicit in both."
+          }
+        },
+        {
+          "source": "egypt",
+          "passage": "judging",
+          "note": {
+            "ru": "Надпись хвалит исход тяжбы, удовлетворивший обоих истцов. Это не равнозначно требованию беспристрастного суда, даже при общем контексте Маат.",
+            "en": "The inscription praises a settlement satisfying both litigants. Even in the wider context of Maat, this is not the same as requiring an impartial verdict."
           }
         }
       ]
@@ -1945,33 +1969,51 @@ window.ATLAS = {
       "id": "vulnerable",
       "category": "life",
       "ru": {
-        "title": "Вступаться за слабого",
-        "summary": "Исход говорит о пришельце, вдове и сироте. Гесиод называет сироту и человека, который ищет защиты. Шеши вспоминает о слабом в столкновении с сильным.",
-        "detail": "Исход и Гесиод осуждают того, кто причиняет обиду уязвимому человеку. Шеши вспоминает, как сам вступался за слабого. В Гатах поэт просит божество о защите для бедняка.",
-        "tip": "Если кого-то в разговоре постоянно перебивают, остановитесь и предложите ему закончить мысль. Оставьте ему возможность отказаться."
+        "title": "Не допускать притеснения уязвимых",
+        "summary": "Запрет обижать тех, кто нуждается в защите, и пример помощи слабому против сильного.",
+        "detail": "Исход запрещает притеснять пришельца, вдову и сироту. Гесиод осуждает обиду ищущего защиты, чужеземца и сироты. Шеши хвалит собственную помощь слабому против более сильного. Йасна 34.5 — обращение Заратуштры к Мазде за защитой для себя как зависимого от него человека; это не предписание человеку защищать другого.",
+        "tip": "Если кого-то в разговоре постоянно перебивают, предложите ему закончить мысль, если он хочет. Не пользуйтесь чужой уязвимостью."
       },
       "en": {
-        "title": "Stand up for someone at a disadvantage",
-        "summary": "Exodus names foreigners, widows and orphans. Hesiod speaks of those seeking refuge. Sheshi remembers intervening when power was unequal.",
-        "detail": "Exodus and Hesiod condemn the mistreatment of people with little power. Sheshi says he used his own position to help. In the Gathas, a poet asks for divine protection on behalf of someone in need.",
-        "tip": "If a person is repeatedly interrupted, pause and invite them to finish. Give them room to decline."
+        "title": "Oppose mistreatment of vulnerable people",
+        "summary": "Do not mistreat those who need protection; help a weaker person against someone more powerful.",
+        "detail": "Exodus prohibits oppressing foreigners, widows and orphans. Hesiod condemns wrongs against suppliants, strangers and orphans. Sheshi presents helping a weaker person against a stronger one as a virtue. Yasna 34.5 is Zarathustra's appeal to Mazda for protection of himself as a needy dependent, not an instruction to people to protect others.",
+        "tip": "If someone is repeatedly interrupted, invite them to finish if they wish. Do not exploit another person's vulnerability."
       },
       "evidence": [
         {
           "source": "torah",
-          "passage": "protect"
+          "passage": "protect",
+          "note": {
+            "ru": "Прямой запрет притеснять названные уязвимые группы; речь прежде всего о недопустимости собственной обиды.",
+            "en": "Directly forbids mistreating named vulnerable groups; the emphasis is on avoiding wrongdoing oneself."
+          }
         },
         {
           "source": "egypt",
-          "passage": "weak"
+          "passage": "weak",
+          "note": {
+            "ru": "Защита слабого от более сильного представлена как собственная заслуга.",
+            "en": "Protecting the weaker party from a stronger one is presented as a personal virtue."
+          }
         },
         {
           "source": "hesiod",
-          "passage": "vulnerable"
-        },
+          "passage": "vulnerable",
+          "note": {
+            "ru": "Осуждение обиды просителя, чужеземца и малолетнего сироты, а не общее рассуждение о бедности.",
+            "en": "Explicit condemnation of harming a suppliant, stranger or orphan, rather than a general observation about poverty."
+          }
+        }
+      ],
+      "related": [
         {
           "source": "gathas",
-          "passage": "protection"
+          "passage": "protection",
+          "note": {
+            "ru": "Просьба о защите адресована Мазде; Заратуштра говорит о себе как о нуждающемся. Это не призыв защищать другого человека.",
+            "en": "The poet asks Mazda for protection and identifies himself as the needy dependent. This is not a human duty to protect others."
+          }
         }
       ]
     },
@@ -2033,37 +2075,59 @@ window.ATLAS = {
       "id": "anger",
       "category": "life",
       "ru": {
-        "title": "Не действовать сгоряча",
-        "summary": "Иаков вспоминает, к чему привела ярость его сыновей. В китайской главе мерой мастерства воина служит его хладнокровие.",
-        "detail": "В Бытии судят о гневе по его последствиям. В ведийском гимне человек, который сам оступился, называет гнев в одном ряду с хмельным питьём и азартом. «Дао дэ цзин» показывает, что даже в бою можно сохранить самообладание. Гаты осуждают ярость и жестокость. «Дхаммапада» сравнивает человека, сдержавшего гнев, с умелым возницей.",
-        "tip": "Если вас задело сообщение, напишите ответ в черновике. Вернитесь к нему через десять минут и оставьте только то, за что готовы отвечать завтра."
+        "title": "Сдерживать гнев",
+        "summary": "Одни тексты хвалят самообладание или призывают остановить ярость; другие говорят о вреде гнева.",
+        "detail": "«Дао дэ цзин» хвалит воина, не поддающегося гневу. Йасна 48.7 призывает прекратить ярость и жестокость, а «Дхаммапада» прямо хвалит сдерживание уже вспыхнувшего гнева. Иаков осуждает жестокий гнев сыновей; ведийский гимн называет гнев среди причин проступка. Эти две параллели не предписывают самоконтроль и не засчитываются. Пауза ниже — современное упражнение, а не общий древний совет.",
+        "tip": "Когда почувствуете, что гнев нарастает, попробуйте ненадолго отложить ответ, если это безопасно. Вернитесь к разговору, когда сможете говорить спокойно."
       },
       "en": {
-        "title": "Pause when anger rises",
-        "summary": "Jacob recalls what his sons did in a rage. In the Dao De Jing, the mark of a skilled fighter is the ability to keep a cool head.",
-        "detail": "Genesis judges anger by its consequences. The Vedic poet speaks as someone who has gone astray, placing anger alongside drink and dice. The Dao De Jing describes someone who can stay composed even in a fight. The Gathas condemn fury and cruelty. The Dhammapada pictures a charioteer reining in a speeding chariot.",
-        "tip": "When a message stings, draft a reply. Give it ten minutes, then keep only the words you will still stand by tomorrow."
+        "title": "Restrain anger",
+        "summary": "Some texts commend restraint or urge the cessation of fury; others describe the harm done by anger.",
+        "detail": "The Dao De Jing praises a skilled fighter who does not give way to anger. Yasna 48.7 calls for fury and cruelty to stop; the Dhammapada explicitly praises checking rising anger. Jacob condemns his sons' cruel anger, and the Rigveda lists anger among causes of wrongdoing. These two parallels do not prescribe self-restraint and are outside the count. The pause below is a modern exercise, not a shared ancient instruction.",
+        "tip": "When you notice anger rising, try delaying your response briefly if it is safe to do so. Return to the conversation when you can speak calmly."
       },
       "evidence": [
         {
-          "source": "torah",
-          "passage": "jacob-anger"
-        },
-        {
-          "source": "veda",
-          "passage": "varuna-anger"
-        },
-        {
           "source": "dao",
-          "passage": "temper"
+          "passage": "temper",
+          "note": {
+            "ru": "Оценка умелого воина, который не поддаётся гневу, прямо поддерживает самообладание, но не конкретную технику паузы.",
+            "en": "The praised fighter does not resort to rage: direct support for restraint, not a specific pause technique."
+          }
         },
         {
           "source": "gathas",
-          "passage": "anger"
+          "passage": "anger",
+          "note": {
+            "ru": "Прямой призыв прекратить ярость и жестокость; контекст шире личного самообладания, конкретного способа не названо.",
+            "en": "Explicitly calls for fury and cruelty to cease; the context is broader than individual self-control and specifies no technique."
+          }
         },
         {
           "source": "dhamma",
-          "passage": "anger"
+          "passage": "anger",
+          "note": {
+            "ru": "Строфа прямо хвалит того, кто сдерживает уже возникший гнев; сравнение с возницей не предписывает длительность паузы.",
+            "en": "Directly praises checking anger once it arises; the chariot image does not prescribe a timed pause."
+          }
+        }
+      ],
+      "related": [
+        {
+          "source": "torah",
+          "passage": "jacob-anger",
+          "note": {
+            "ru": "Иаков проклинает жестокий гнев после убийства; это осуждение, но не совет управлять вспыхнувшим гневом или сделать паузу.",
+            "en": "Jacob curses cruel anger after a killing. This condemns it but does not advise managing rising anger or taking a pause."
+          }
+        },
+        {
+          "source": "veda",
+          "passage": "varuna-anger",
+          "note": {
+            "ru": "Гнев назван среди причин проступка в молитве о прощении; способ справиться с ним не указан.",
+            "en": "Anger appears among causes of wrongdoing in a prayer for forgiveness; there is no instruction on controlling it."
+          }
         }
       ]
     },
@@ -2071,41 +2135,67 @@ window.ATLAS = {
       "id": "listening",
       "category": "life",
       "ru": {
-        "title": "Прислушиваться к доброму совету",
-        "summary": "Моисей выслушивает тестя и меняет порядок суда. У Гесиода умение принять дельный совет само по себе достойно уважения.",
-        "detail": "Шуруппак просит сына о внимании ещё до первого совета. Гесиод ценит и собственное суждение, и умение слушать другого. В китайской главе речь идёт об особом учении, о Дао. Лучшего ученика можно узнать по тому, что он делает после разговора. В Гатах нужно выслушать и решить самому. «Дхаммапада» ценит того, кто укажет на ошибку.",
-        "tip": "Попросите человека, который видел вашу работу со стороны, назвать одну вещь, которую можно упростить. Перескажите его предложение своими словами и уточните, верно ли вы поняли."
+        "title": "Прислушиваться к разумному совету",
+        "summary": "Моисей принимает практический совет, Шуруппак учит сына внимать наставлениям, а Гесиод и «Дхаммапада» ценят доброго наставника.",
+        "detail": "Иофор объясняет Моисею, почему прежний порядок изнуряет всех, и предлагает иной; Моисей принимает совет. Шуруппак прямо просит сына внимать наставлениям. Гесиод отдельно хвалит того, кто принимает хороший совет, и того, кто мыслит сам. «Дхаммапада» рекомендует следовать мудрецу, указывающему на ошибки. Глава 41 «Дао дэ цзина» говорит о следовании самому Дао, а Йасна 30.2 — о самостоятельном выборе между двумя религиозными путями; это близкие, но незасчитанные параллели.",
+        "tip": "Попросите человека, которому доверяете, назвать одну вещь, которую вы могли бы сделать лучше. Сначала выслушайте, затем самостоятельно решите, полезен ли совет."
       },
       "en": {
-        "title": "Take good advice to heart",
-        "summary": "Moses listens to his father-in-law and changes how disputes are heard. For Hesiod, the ability to take good advice deserves respect in its own right.",
-        "detail": "Shuruppak asks for his son’s attention before offering a single piece of advice. Hesiod values both independent judgement and the ability to listen. The Chinese chapter concerns a particular teaching, the Dao. What distinguishes the best student is what happens after the conversation. The Gathas ask listeners to decide for themselves. The Dhammapada values a guide who points out mistakes.",
-        "tip": "Ask someone who has watched you work to name one thing you could simplify. Put the suggestion in your own words and check that you understood it."
+        "title": "Take sound advice seriously",
+        "summary": "Moses acts on practical counsel; Shuruppak urges his son to listen; Hesiod and the Dhammapada value helpful guidance.",
+        "detail": "Jethro explains why Moses' previous arrangement exhausts everyone and offers a practical alternative, which Moses adopts. Shuruppak directly urges his son to heed instruction. Hesiod separately praises good counsel and independent thinking. The Dhammapada recommends following a wise person who identifies faults. Dao De Jing chapter 41 concerns following the Dao itself, and Yasna 30.2 asks listeners to make their own religious choice; both are related but uncounted.",
+        "tip": "Ask someone you trust for one thing you could do better. Listen first, then decide for yourself whether the advice is useful."
       },
       "evidence": [
         {
           "source": "torah",
-          "passage": "jethro"
+          "passage": "jethro",
+          "note": {
+            "ru": "Иофор прямо призывает принять предложенный совет, а Моисей исполняет его; это не просто описание беседы.",
+            "en": "Jethro explicitly offers reasoned counsel and Moses acts on it; more than a conversation."
+          }
         },
         {
           "source": "hesiod",
-          "passage": "counsel"
+          "passage": "counsel",
+          "note": {
+            "ru": "Стих 295 прямо хвалит принятие хорошего совета, независимо от похвалы самостоятельному мышлению в предыдущих строках.",
+            "en": "Line 295 explicitly honours heeding good advice, separately from the preceding praise of independent thinking."
+          }
         },
         {
           "source": "sumer",
-          "passage": "listen"
-        },
-        {
-          "source": "dao",
-          "passage": "hear-dao"
-        },
-        {
-          "source": "gathas",
-          "passage": "choice"
+          "passage": "listen",
+          "note": {
+            "ru": "Отец прямо просит выслушать и принять его наставления.",
+            "en": "The father directly urges his son to listen to and heed his instructions."
+          }
         },
         {
           "source": "dhamma",
-          "passage": "learning"
+          "passage": "learning",
+          "note": {
+            "ru": "Оба перевода рекомендуют следовать мудрецу, который указывает на недостатки.",
+            "en": "Both translations recommend following a wise person who points out faults."
+          }
+        }
+      ],
+      "related": [
+        {
+          "source": "dao",
+          "passage": "hear-dao",
+          "note": {
+            "ru": "Одобряется усердное следование конкретному учению о Дао, не общее умение принимать разумные советы других людей.",
+            "en": "The passage commends diligent practice of a specific teaching, the Dao, rather than accepting sound advice from other people in general."
+          }
+        },
+        {
+          "source": "gathas",
+          "passage": "choice",
+          "note": {
+            "ru": "Призыв выслушать и обдумать две альтернативы перед личным религиозным выбором; это не призыв последовать чьему-либо совету.",
+            "en": "Listeners are asked to weigh two alternatives before a personal religious choice, not to follow another person's advice."
+          }
         }
       ]
     },
@@ -2114,36 +2204,40 @@ window.ATLAS = {
       "category": "life",
       "ru": {
         "title": "Подкреплять слова делом",
-        "summary": "Младший из трёх мастеров предлагает сделать четыре кубка. В конце перед Тваштаром сверкают все четыре. Поэт хвалит мастеров за верность слову.",
-        "detail": "В Числах дано правило для обета и клятвы. У Лао-цзы под вопросом доверие к слишком лёгкому согласию. В Гатах и слово, и поступок должны отвечать Истине. В «Дхаммападе» слова без дела подобны цветку без запаха.",
+        "summary": "Рибху выполняют задуманное, закон требует исполнить обет, а «Дхаммапада» хвалит того, кто сам следует своим словам.",
+        "detail": "«Ригведа» прямо хвалит мастеров, сделавших то, о чём они говорили. В Числах дано правило для обета и клятвы; «Дхаммапада» противопоставляет слова, подкреплённые практикой, словам без дела. Предостережение «Дао дэ цзина» о лёгких обещаниях касается доверия; Гаты и Шеши соединяют правильные слова и дела, не требуя прямо исполнять сказанное. Эти три параллели показаны вне подсчёта.",
         "tip": "Вспомните одно обещание, которое до сих пор ждёт исполнения. Назначьте в календаре время для первого шага и сообщите человеку, когда ждать результата."
       },
       "en": {
         "title": "Put your words into practice",
-        "summary": "The youngest of three craftsmen proposes making four cups. In the end, all four gleam before Tvashtar. The poet praises the craftsmen for doing what they said.",
-        "detail": "Numbers sets a rule for vows and oaths. The Dao De Jing questions the worth of an easy promise. In the Gathas, truth should guide both words and deeds. The Dhammapada compares fine words without action to a flower without scent.",
+        "summary": "The Ribhus do what they say, the law requires vows to be fulfilled, and the Dhammapada praises practising one's own words.",
+        "detail": "The Rigveda explicitly praises the craftsmen for doing what they said. Numbers sets a rule for vows and oaths; the Dhammapada contrasts words backed by practice with words without action. Dao De Jing warns about the trustworthiness of rash promises; the Gathas and Sheshi pair right speech with right deeds without specifically requiring that one put one's own words into practice. These three parallels are outside the count.",
         "tip": "Pick one promise you still owe someone. Set aside time for the first step on your calendar and tell them when to expect the result."
       },
       "evidence": [
         {
           "source": "veda",
-          "passage": "cups"
+          "passage": "cups",
+          "note": {
+            "ru": "Строфа 6 прямо связывает правдивость слов мастеров с тем, что они сделали.",
+            "en": "Verse 6 explicitly praises the truth of the craftsmen's words because they did what they said."
+          }
         },
         {
           "source": "torah",
-          "passage": "vow"
-        },
-        {
-          "source": "dao",
-          "passage": "rash-promise"
-        },
-        {
-          "source": "gathas",
-          "passage": "deeds"
+          "passage": "vow",
+          "note": {
+            "ru": "Обет и клятва образуют прямое требование исполнить сказанное; конкретные правовые условия относятся к этому контексту.",
+            "en": "Vows and oaths create an explicit requirement to carry out one's word, subject to the particular legal context."
+          }
         },
         {
           "source": "dhamma",
-          "passage": "deeds"
+          "passage": "deeds",
+          "note": {
+            "ru": "Оба перевода прямо противопоставляют слова, которым следуют, словам, которым не следуют.",
+            "en": "Both translations explicitly contrast words that are practised with words that are not."
+          }
         }
       ],
       "related": [
@@ -2151,8 +2245,24 @@ window.ATLAS = {
           "source": "egypt",
           "passage": "maat",
           "note": {
-            "ru": "Шеши перечисляет добродетели рядом. Из надписи неясно, дал ли он слово сделать то, о чём рассказывает.",
-            "en": "Sheshi pairs right speech with right action. He gives no example of keeping a particular promise."
+            "ru": "Шеши хвалит правдивую речь и правильные поступки рядом, но не говорит об исполнении собственных обещаний или слов.",
+            "en": "Sheshi commends truthful speech and right action alongside one another, without explicitly requiring that one carry out one's own words."
+          }
+        },
+        {
+          "source": "dao",
+          "passage": "rash-promise",
+          "note": {
+            "ru": "Кониси пишет о доверии к легко достигнутому согласию; Легг — о ненадёжности лёгкого обещания. Общая мысль — осторожность в обещаниях, а не прямое требование исполнить данное слово.",
+            "en": "Konishi questions trust in an agreement reached too easily; Legge questions faith in a rash promise. Their common point is caution about easy promises, not an explicit prescription to fulfil one's word."
+          }
+        },
+        {
+          "source": "gathas",
+          "passage": "deeds",
+          "note": {
+            "ru": "Слова и поступки должны соответствовать Истине; не сказано, что человек должен сделать именно то, о чём говорил.",
+            "en": "Words and deeds should both accord with truth; the text does not say to perform precisely what one has said."
           }
         }
       ]
@@ -2161,41 +2271,67 @@ window.ATLAS = {
       "id": "speech",
       "category": "life",
       "ru": {
-        "title": "Выбирать слова",
-        "summary": "Чужая бедность легко становится мишенью для насмешки. Гесиод просит удержаться от такого упрёка. Шуруппак напоминает, что проклятие может вернуться к говорящему.",
-        "detail": "Левит и Гесиод называют конкретные обидные слова, которых стоит избегать. Китайская глава предостерегает от многословия. В ведийском гимне есть образ для самой работы над речью. Мудрые просеивают её, словно муку. «Дхаммапада» напоминает, как легко вызвать ответную грубость.",
+        "title": "Избегать грубых и обидных слов",
+        "summary": "Насмешка над бедным, проклятие и грубость — конкретные примеры речи, которой следует избегать.",
+        "detail": "Левит запрещает злословие и клевету. Гесиод предостерегает от насмешки над бедным и злословия; Шуруппак — от сильного проклятия; «Дхаммапада» прямо запрещает грубую речь. «Дао дэ цзин» предостерегает от многословия, а «Ригведа» описывает создание речи мудрыми через образ сита. Эти два места касаются речи, но не запрещают обидные слова и не входят в подсчёт.",
         "tip": "Перед трудным разговором замените один упрёк точным наблюдением. Вместо «Ты вечно опаздываешь» попробуйте «Сегодня я ждал двадцать минут»."
       },
       "en": {
-        "title": "Choose your words",
-        "summary": "Poverty can make someone an easy target for ridicule. Hesiod asks his reader to spare them the taunt. Shuruppak warns that a curse can come back to the speaker.",
-        "detail": "Leviticus and Hesiod name specific kinds of hurtful speech to avoid. The Dao De Jing warns about talking too much. A Vedic hymn offers an image for the craft of speaking itself. The wise sift their words like flour. The Dhammapada warns that a harsh word can invite another.",
+        "title": "Avoid harsh and hurtful speech",
+        "summary": "Taunting a poor person, cursing and harsh speech are concrete examples of words to avoid.",
+        "detail": "Leviticus prohibits cursing and slander. Hesiod warns against taunting poor people and speaking ill of others; Shuruppak warns against a fierce curse; the Dhammapada directly forbids harsh speech. The Dao De Jing cautions against excessive speech, and the Rigveda pictures sages shaping speech through a sieve. These two passages concern speech but do not prohibit hurtful words and are outside the count.",
         "tip": "Before a difficult conversation, replace one accusation with an observation. Try “I waited twenty minutes today” in place of “You’re always late.”"
       },
       "evidence": [
         {
           "source": "hesiod",
-          "passage": "taunt"
+          "passage": "taunt",
+          "note": {
+            "ru": "Прямое наставление не попрекать бедностью и предупреждение о злословии.",
+            "en": "Direct counsel against taunting poverty and speaking ill of others."
+          }
         },
         {
           "source": "torah",
-          "passage": "slander"
+          "passage": "slander",
+          "note": {
+            "ru": "Запрещены конкретные виды вредной речи: злословие о глухом и клевета.",
+            "en": "Specific harmful speech is forbidden: cursing a deaf person and slander."
+          }
         },
         {
           "source": "sumer",
-          "passage": "curse"
-        },
-        {
-          "source": "dao",
-          "passage": "many-words"
-        },
-        {
-          "source": "veda",
-          "passage": "sieve"
+          "passage": "curse",
+          "note": {
+            "ru": "Прямое предостережение против проклятия, которое возвращается к говорящему.",
+            "en": "An explicit warning against cursing, which rebounds on the speaker."
+          }
         },
         {
           "source": "dhamma",
-          "passage": "speech"
+          "passage": "speech",
+          "note": {
+            "ru": "В обоих переводах прямой запрет грубой речи; взаимная грубость дана как следствие.",
+            "en": "Both translations explicitly prohibit harsh words; retaliation is given as a consequence."
+          }
+        }
+      ],
+      "related": [
+        {
+          "source": "dao",
+          "passage": "many-words",
+          "note": {
+            "ru": "Многословие может истощать или приводить к неудаче; речь о количестве слов, а не о вреде, наносимом собеседнику.",
+            "en": "Too much speech may exhaust the speaker or lead to failure. The point is quantity, not injury to the listener."
+          }
+        },
+        {
+          "source": "veda",
+          "passage": "sieve",
+          "note": {
+            "ru": "Образ сита описывает, как мудрые создают и очищают Речь; гимн не предписывает избегать грубости.",
+            "en": "The sieve portrays the wise shaping and refining Speech; the hymn does not prescribe avoiding harsh words."
+          }
         }
       ]
     },
@@ -2265,29 +2401,33 @@ window.ATLAS = {
       "id": "hospitality",
       "category": "life",
       "ru": {
-        "title": "Позаботиться о путнике",
-        "summary": "У шатра Авраама трое путников находят тень, воду и еду. Заратуштра помнит холод у моста, где ему отказали в приюте.",
-        "detail": "В Бытии хозяин сам выходит навстречу гостям. Ведийский поэт хвалит того, кто накормил голодного. В Гатах о цене гостеприимства говорит сам путник, оставшийся на холоде.",
+        "title": "Помогать пришедшему в нужде",
+        "summary": "Ведийский гимн хвалит кормящего голодного, а Заратуштра осуждает отказ принять его на холоде.",
+        "detail": "«Ригведа» хвалит хозяина, который кормит пришедшего просить пищу, и осуждает отказ нуждающемуся. Заратуштра порицает Кави за то, что тот отверг его, прибывшего с замёрзшими животными. Гостеприимство Авраама в Бытии показано в повествовании, без прямого наставления или оценки этого поступка в выбранных стихах. Гесиод запрещает обижать чужеземца, но не требует дать ему кров или пищу. Обе параллели сохранены вне подсчёта.",
         "tip": "Если к вам впервые придёт гость, заранее пришлите ему понятный маршрут и спросите, что понадобится с дороги."
       },
       "en": {
-        "title": "Welcome a traveller",
-        "summary": "Three visitors find shade, water and a meal at Abraham’s tent. Zarathustra remembers the cold at a bridge where he was refused shelter.",
-        "detail": "In Genesis the host runs out to meet his guests. The Rigveda praises someone who feeds a hungry visitor. The Gathas give the traveller’s side of the story through a rebuke to the man who turned him away.",
+        "title": "Help those who come in need",
+        "summary": "A Vedic hymn praises feeding a hungry visitor, and Zarathustra rebukes a man for turning him away in the cold.",
+        "detail": "The Rigveda praises someone who feeds a person who comes begging for food and condemns refusal. Zarathustra rebukes the Kavi for rejecting him when he arrived with animals shivering in the cold. Genesis narrates Abraham's welcome, but the selected verses do not explicitly prescribe or evaluate that action. Hesiod forbids mistreating a stranger, without requiring food or shelter. Both parallels remain outside the count.",
         "tip": "Before someone visits for the first time, send clear directions and ask what they might need after the journey."
       },
       "evidence": [
         {
-          "source": "torah",
-          "passage": "guests"
-        },
-        {
           "source": "veda",
-          "passage": "giving"
+          "passage": "giving",
+          "note": {
+            "ru": "Хвалит кормящего пришедшего за пищей и порицает отказ такому нуждающемуся; речь именно об оказании помощи посетителю.",
+            "en": "Explicitly praises feeding someone who comes begging for food and criticizes refusing them: positive assistance to a visitor."
+          }
         },
         {
           "source": "gathas",
-          "passage": "shelter"
+          "passage": "shelter",
+          "note": {
+            "ru": "В обоих переводах упрёк за отказ принять прибывшего Заратуштру; место и обстоятельства переданы несколько по-разному.",
+            "en": "Both translations rebuke the refusal to receive the arriving Zarathustra; the place and circumstances differ slightly in translation."
+          }
         }
       ],
       "related": [
@@ -2297,6 +2437,14 @@ window.ATLAS = {
           "note": {
             "ru": "Гесиод осуждает обиду, нанесённую чужеземцу. Здесь нет прямого указания принять или накормить его.",
             "en": "Hesiod condemns harm to a guest. Here he stops short of urging the reader to offer food or shelter."
+          }
+        },
+        {
+          "source": "torah",
+          "passage": "guests",
+          "note": {
+            "ru": "Рассказ показывает пример гостеприимства, но в стихах 1–8 нет прямого наставления или оценки этого поступка.",
+            "en": "The narrative offers an example of hospitality, but verses 1–8 do not prescribe or explicitly evaluate the act."
           }
         }
       ]
